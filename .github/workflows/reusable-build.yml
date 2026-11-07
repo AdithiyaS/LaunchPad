@@ -71,6 +71,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read           # required by the SARIF upload on private repos
       id-token: write         # OIDC federation to Azure: no stored cloud credentials
       security-events: write  # upload Trivy SARIF to code scanning
     outputs:
@@ -105,8 +106,13 @@ jobs:
             "${{ steps.meta.outputs.image }}:${{ github.sha }}"
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
             --exit-code 1 --ignore-unfixed --severity CRITICAL "${{ steps.meta.outputs.image }}:${{ github.sha }}"
-      - name: Upload scan results
+      - name: Show scan results
         if: always() && hashFiles('trivy.sarif') != ''
+        run: |
+          jq -r '.runs[0].results[] | "\(.level)\t\(.ruleId)\t\(.message.text | split("\n")[0])"' trivy.sarif | sort -u | tee -a "$GITHUB_STEP_SUMMARY" || true
+      # Code scanning is free on public repos; private repos need GitHub Code Security, so the upload is skipped there.
+      - name: Upload scan results to code scanning
+        if: always() && hashFiles('trivy.sarif') != '' && !github.event.repository.private
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with: { sarif_file: trivy.sarif, category: "trivy-${{ steps.meta.outputs.name }}" }
       - name: Azure login (OIDC)

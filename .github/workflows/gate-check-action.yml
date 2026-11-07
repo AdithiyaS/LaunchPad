@@ -6,6 +6,7 @@ on:
     paths: [actions/gate-check/**, spec/**, .github/workflows/gate-check-action.yml]
   pull_request:
     paths: [actions/gate-check/**, spec/**, .github/workflows/gate-check-action.yml]
+  workflow_dispatch:
 
 permissions:
   contents: read

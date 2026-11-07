@@ -9,10 +9,13 @@ on:
 
 permissions:
   contents: read
+  actions: read
   security-events: write
 
 jobs:
   analyze:
+    # Code scanning is free for public repos; private repos need GitHub Code Security. Runs once the repo is public.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:

@@ -14,6 +14,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests \
  && java -Djarmode=tools -jar target/readiness-api-*.jar extract --layers --launcher --destination /extracted
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
+# Apply Alpine security fixes released after the base image was built (Trivy blocks fixable CRITICALs).
+RUN apk upgrade --no-cache
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 WORKDIR /app
 # Dependency layers first: they change rarely, so image pushes and pulls stay small.

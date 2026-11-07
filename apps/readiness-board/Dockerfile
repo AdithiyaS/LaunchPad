@@ -9,7 +9,10 @@ COPY apps/readiness-board/ ./
 RUN npm run build
 
 # Unprivileged nginx: runs as uid 101 and listens on 8080, no root needed.
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+# Apply Alpine security fixes released after the base image was built (Trivy blocks fixable CRITICALs).
+USER root
+RUN apk upgrade --no-cache
 COPY --chown=101:101 apps/readiness-board/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build --chown=101:101 /app/dist /usr/share/nginx/html
 # Values are substituted into the template at container start (envsubst), so one image serves every environment.

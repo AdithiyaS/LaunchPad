@@ -19,14 +19,15 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/reusable-build.yml
-    permissions: { contents: read, id-token: write, security-events: write }
+    permissions: { contents: read, actions: read, id-token: write, security-events: write }
     with:
       manifest: apps/readiness-api/launchpad.yaml
       toolchain: java
-      push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      # Push and deploy switch on once the Azure variables exist (docs/SETUP-AZURE.md).
+      push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ACR_NAME != '' }}
 
   testing:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
     needs: build
     uses: ./.github/workflows/reusable-deploy.yml
     permissions: { contents: read, id-token: write }
