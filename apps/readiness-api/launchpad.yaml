@@ -7,7 +7,7 @@ metadata:
   description: Stores LaunchPad manifests and evaluates release gates for the Readiness Board.
   owner: platform-team
   supportOwner: platform-oncall
-  repository: https://github.com/AdithiyaS/launchpad
+  repository: https://github.com/AdithiyaS/LaunchPad
   dataClassification: internal
 spec:
   runtime:
@@ -24,29 +24,29 @@ spec:
 
 gates:
   # Ownership
-  - { id: app-scope, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-api/launchpad.yaml" }
-  - { id: repo-access, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/CODEOWNERS" }
-  - { id: architecture, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md" }
+  - { id: app-scope, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/launchpad.yaml" }
+  - { id: repo-access, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/CODEOWNERS" }
+  - { id: architecture, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md" }
   # Infrastructure & identity
-  - { id: dependencies, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md#dependencies" }
-  - { id: data-store, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/RUNBOOK.md#backup-and-restore" }
-  - { id: environments, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/infra/platform/main.tf" }
-  - { id: identity, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/infra/modules/app-onboarding/main.tf" }
-  - { id: secrets-config, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/charts/web-app/templates/secretproviderclass.yaml" }
+  - { id: dependencies, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md#dependencies" }
+  - { id: data-store, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md#backup-and-restore" }
+  - { id: environments, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/infra/platform/main.tf" }
+  - { id: identity, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/infra/modules/app-onboarding/main.tf" }
+  - { id: secrets-config, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/charts/web-app/templates/secretproviderclass.yaml" }
   # Build & deploy
-  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-api/Dockerfile" }
-  - { id: pipeline, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/workflows/reusable-build.yml" }
-  - { id: preflight, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/workflows/reusable-deploy.yml" }
+  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/Dockerfile" }
+  - { id: pipeline, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-build.yml" }
+  - { id: preflight, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-deploy.yml" }
   # Security
-  - { id: static-analysis, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/security/code-scanning" }
+  - { id: static-analysis, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/security/code-scanning" }
   # Observability
   - { id: telemetry, status: in-progress, owner: platform-team, notes: "APM via Datadog library injection; verify trace-log correlation in Testing." }
   - { id: alerting, status: not-started, owner: platform-team }
-  - { id: catalog-entry, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-api/entity.datadog.yaml" }
+  - { id: catalog-entry, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/entity.datadog.yaml" }
   # Testing
-  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/actions/workflows/readiness-api.yml" }
+  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-api.yml" }
   - { id: load, status: not-started, owner: platform-team }
   - { id: stress, status: not-started, owner: platform-team }
   # Release
-  - { id: runbook, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/RUNBOOK.md" }
+  - { id: runbook, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md" }
   - { id: release-approval, status: not-started, owner: platform-team }

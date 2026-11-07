@@ -7,10 +7,10 @@ metadata:
   owner: platform-team
   description: Dashboard of release readiness for every onboarded app.
   links:
-    - { name: Source, type: repo, provider: github, url: "https://github.com/AdithiyaS/launchpad/tree/main/apps/readiness-board" }
-    - { name: Runbook, type: runbook, url: "https://github.com/AdithiyaS/launchpad/blob/main/docs/RUNBOOK.md" }
-    - { name: Architecture, type: doc, url: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md" }
-    - { name: Release checklist, type: doc, url: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/launchpad.yaml" }
+    - { name: Source, type: repo, provider: github, url: "https://github.com/AdithiyaS/LaunchPad/tree/main/apps/readiness-board" }
+    - { name: Runbook, type: runbook, url: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md" }
+    - { name: Architecture, type: doc, url: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md" }
+    - { name: Release checklist, type: doc, url: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-board/launchpad.yaml" }
 spec:
   lifecycle: production
   tier: "3"
