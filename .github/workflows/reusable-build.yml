@@ -1,0 +1,133 @@
+# Reusable: test, build, scan and (on main) push one app's image. Language-agnostic:
+# the app's launchpad.yaml supplies the test command and Dockerfile; "toolchain" only picks the SDK to install.
+# Actions are pinned to commit SHAs; Renovate keeps the pins current.
+name: reusable-build
+
+on:
+  workflow_call:
+    inputs:
+      manifest: { description: Path to the app's launchpad.yaml, type: string, required: true }
+      toolchain: { description: "java | node | dotnet | none", type: string, default: none }
+      push: { description: Push the image to ACR (main branch only), type: boolean, default: false }
+    outputs:
+      image:
+        description: Image repository
+        value: ${{ jobs.build.outputs.image }}
+      digest:
+        description: Pushed image digest
+        value: ${{ jobs.build.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read manifest
+        id: m
+        run: |
+          echo "name=$(yq '.metadata.name' '${{ inputs.manifest }}')" >> "$GITHUB_OUTPUT"
+          echo "context=$(yq '.spec.build.context' '${{ inputs.manifest }}')" >> "$GITHUB_OUTPUT"
+          {
+            echo 'test<<__LP_EOF__'
+            yq '.spec.build.test' '${{ inputs.manifest }}'
+            echo '__LP_EOF__'
+          } >> "$GITHUB_OUTPUT"
+      - if: inputs.toolchain == 'java'
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - if: inputs.toolchain == 'node'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: "22" }
+      - if: inputs.toolchain == 'dotnet'
+        run: dotnet --info
+      - name: Run tests (${{ steps.m.outputs.name }})
+        working-directory: ${{ steps.m.outputs.context }}
+        env:
+          TEST_CMD: ${{ steps.m.outputs.test }}
+        run: bash -euo pipefail -c "$TEST_CMD"
+
+  gate-report:
+    name: Gate report (production)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Report production readiness without blocking
+        uses: ./actions/gate-check
+        with:
+          manifest: ${{ inputs.manifest }}
+          environment: production
+          fail-on-not-ready: "false"
+
+  build:
+    name: Build, scan${{ inputs.push && ' and push' || '' }}
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write         # OIDC federation to Azure: no stored cloud credentials
+      security-events: write  # upload Trivy SARIF to code scanning
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve image name
+        id: meta
+        run: |
+          name=$(yq '.metadata.name' '${{ inputs.manifest }}')
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "context=$(yq '.spec.build.context' '${{ inputs.manifest }}')" >> "$GITHUB_OUTPUT"
+          echo "dockerfile=$(yq '.spec.build.dockerfile' '${{ inputs.manifest }}')" >> "$GITHUB_OUTPUT"
+          echo "image=${{ vars.ACR_LOGIN_SERVER || 'local' }}/$name" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build image for scanning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ steps.meta.outputs.context }}
+          file: ${{ steps.meta.outputs.dockerfile }}
+          load: true
+          tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ steps.meta.outputs.name }}
+          cache-to: type=gha,mode=max,scope=${{ steps.meta.outputs.name }}
+      - name: Scan image (Trivy)
+        env:
+          TRIVY_IMAGE: aquasec/trivy:0.76.2
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" "$TRIVY_IMAGE" image \
+            --format sarif --output /out/trivy.sarif --ignore-unfixed --severity HIGH,CRITICAL \
+            "${{ steps.meta.outputs.image }}:${{ github.sha }}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --exit-code 1 --ignore-unfixed --severity CRITICAL "${{ steps.meta.outputs.image }}:${{ github.sha }}"
+      - name: Upload scan results
+        if: always() && hashFiles('trivy.sarif') != ''
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with: { sarif_file: trivy.sarif, category: "trivy-${{ steps.meta.outputs.name }}" }
+      - name: Azure login (OIDC)
+        if: inputs.push
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Log in to ACR
+        if: inputs.push
+        run: az acr login --name "${{ vars.ACR_NAME }}"
+      - name: Push with SBOM and provenance
+        id: push
+        if: inputs.push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ steps.meta.outputs.context }}
+          file: ${{ steps.meta.outputs.dockerfile }}
+          push: true
+          sbom: true
+          provenance: mode=max
+          tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ steps.meta.outputs.name }}

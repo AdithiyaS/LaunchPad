@@ -1,0 +1,7 @@
+replicaCount: 2
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 4, targetCPUUtilizationPercentage: 70 }
+serviceAccount:
+  workloadIdentityClientId: "00000000-0000-0000-0000-000000000000"
+keyVault:
+  name: "REPLACE_WITH_KEY_VAULT_NAME"
+  tenantId: "00000000-0000-0000-0000-000000000000"

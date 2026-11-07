@@ -1,0 +1,8 @@
+{{ include "web-app.name" . }} deployed to namespace {{ .Release.Namespace }}.
+Image: {{ include "web-app.image" . }}
+
+Check rollout:   kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "web-app.name" . }}
+Roll back:       helm -n {{ .Release.Namespace }} rollback {{ .Release.Name }}
+{{- if .Values.ingress.enabled }}
+URL:             https://{{ .Values.ingress.host }}
+{{- end }}

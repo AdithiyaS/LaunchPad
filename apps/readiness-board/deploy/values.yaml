@@ -1,0 +1,16 @@
+containerPort: 8080
+probes:
+  liveness: { path: /healthz, initialDelaySeconds: 0, periodSeconds: 10, failureThreshold: 3 }
+  readiness: { path: /healthz, initialDelaySeconds: 0, periodSeconds: 5, failureThreshold: 3 }
+  startup: { path: "", periodSeconds: 2, failureThreshold: 15 }
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 128Mi }
+# nginx renders its config into conf.d at start, so that path must be writable with a read-only root.
+writablePaths: [/tmp, /etc/nginx/conf.d]
+serviceAccount:
+  create: true
+datadog:
+  injectLanguage: ""   # static site: RUM in the browser instead of APM
+env:
+  - { name: API_UPSTREAM, value: "http://readiness-api" }

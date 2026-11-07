@@ -1,0 +1,50 @@
+# In-cluster PostgreSQL for the Testing environment and demos only.
+# Production uses Azure Database for PostgreSQL Flexible Server (infra/platform, enable_managed_postgres = true).
+# The password comes from the Secret that readiness-api's SecretProviderClass syncs from Key Vault.
+apiVersion: v1
+kind: Service
+metadata:
+  name: readiness-postgres
+  labels: { app.kubernetes.io/name: readiness-postgres, app.kubernetes.io/part-of: launchpad }
+spec:
+  selector: { app.kubernetes.io/name: readiness-postgres }
+  ports: [{ name: postgres, port: 5432, targetPort: postgres }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: readiness-postgres
+  labels: { app.kubernetes.io/name: readiness-postgres, app.kubernetes.io/part-of: launchpad }
+spec:
+  serviceName: readiness-postgres
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: readiness-postgres }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: readiness-postgres, tags.datadoghq.com/service: readiness-postgres }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 70, fsGroup: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{ name: postgres, containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_DB, value: readiness }
+            - { name: POSTGRES_USER, value: readiness }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: readiness-api-kv, key: db-password } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          readinessProbe:
+            exec: { command: [pg_isready, -U, readiness, -d, readiness] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }

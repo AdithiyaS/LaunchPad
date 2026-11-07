@@ -1,0 +1,33 @@
+# Run the whole stack locally: docker compose up --build  ->  http://localhost:5173
+# Then publish the sample manifests: make publish-local
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: readiness
+      POSTGRES_USER: readiness
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-local-only-password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U readiness -d readiness"]
+      interval: 5s
+      retries: 10
+
+  readiness-api:
+    build: { context: ., dockerfile: apps/readiness-api/Dockerfile }
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/readiness
+      DB_USER: readiness
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-local-only-password}
+      LAUNCHPAD_API_KEYS: ${LOCAL_API_KEY:-local-dev-key}
+      LOG_FORMAT: ""
+    ports: ["8080:8080", "8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  readiness-board:
+    build: { context: ., dockerfile: apps/readiness-board/Dockerfile }
+    environment:
+      API_UPSTREAM: http://readiness-api:8080
+      APP_ENV: local
+    ports: ["5173:8080"]
+    depends_on: [readiness-api]

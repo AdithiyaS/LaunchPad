@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://launchpad.dev/schema/v1/launchpad.schema.json",
+  "title": "LaunchPad application manifest",
+  "description": "The contract between an application and the LaunchPad kit: who owns it, how it runs, and the evidence for each readiness gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec", "gates"],
+  "properties": {
+    "apiVersion": { "const": "launchpad.dev/v1" },
+    "kind": { "const": "Application" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "supportOwner", "repository", "dataClassification"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,38}[a-z0-9]$", "description": "DNS-safe app name; used for the Helm release, namespace labels and Datadog service." },
+        "description": { "type": "string", "maxLength": 280 },
+        "owner": { "type": "string", "minLength": 1, "description": "Accountable business/application owner." },
+        "supportOwner": { "type": "string", "minLength": 1, "description": "Team that is paged for this app." },
+        "repository": { "type": "string", "format": "uri" },
+        "dataClassification": { "enum": ["public", "internal", "confidential", "restricted"] }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "build", "environments", "exposure"],
+      "properties": {
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["port", "health"],
+          "properties": {
+            "port": { "type": "integer", "minimum": 1024, "maximum": 65535, "description": "Unprivileged container port." },
+            "health": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["liveness", "readiness"],
+              "properties": {
+                "liveness": { "type": "string", "pattern": "^/" },
+                "readiness": { "type": "string", "pattern": "^/" }
+              }
+            }
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["context", "dockerfile", "test"],
+          "properties": {
+            "context": { "type": "string" },
+            "dockerfile": { "type": "string" },
+            "test": { "type": "string", "description": "Language-specific test command, run from the build context." }
+          }
+        },
+        "environments": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["testing", "production"] }
+        },
+        "exposure": { "enum": ["internal", "public"] }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "status": { "enum": ["not-started", "in-progress", "blocked", "complete", "n/a"] },
+          "owner": { "type": "string" },
+          "evidence": { "type": "string", "description": "Link to proof: pipeline run, report, ticket, dashboard." },
+          "reason": { "type": "string", "description": "Required when status is n/a." },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

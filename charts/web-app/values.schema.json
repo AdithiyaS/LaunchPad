@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "web-app chart values",
+  "type": "object",
+  "required": ["image", "containerPort", "probes", "resources"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "required": ["repository"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^(|sha256:[a-f0-9]{64})$" },
+        "tag": { "type": "string" },
+        "pullPolicy": { "enum": ["Always", "IfNotPresent", "Never"] }
+      },
+      "anyOf": [
+        { "properties": { "digest": { "minLength": 1 } }, "required": ["digest"] },
+        { "properties": { "tag": { "minLength": 1, "not": { "const": "latest" } } }, "required": ["tag"] }
+      ]
+    },
+    "replicaCount": { "type": "integer", "minimum": 1 },
+    "containerPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+    "managementPort": { "type": "integer", "minimum": 0, "maximum": 65535 },
+    "probes": {
+      "type": "object",
+      "required": ["liveness", "readiness"],
+      "properties": {
+        "liveness": { "$ref": "#/definitions/probe" },
+        "readiness": { "$ref": "#/definitions/probe" },
+        "startup": { "type": "object" }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": { "type": "object", "required": ["cpu", "memory"] },
+        "limits": { "type": "object", "required": ["memory"] }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "workloadIdentityClientId": { "type": "string", "pattern": "^(|[0-9a-fA-F-]{36})$" }
+      }
+    },
+    "keyVault": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["objectName", "envName"],
+            "properties": {
+              "objectName": { "type": "string", "pattern": "^[0-9a-zA-Z-]+$" },
+              "envName": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" }
+            }
+          }
+        }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "host": { "type": "string" }
+      }
+    },
+    "datadog": {
+      "type": "object",
+      "properties": {
+        "injectLanguage": { "enum": ["", "java", "dotnet", "js", "python", "ruby", "php"] }
+      }
+    }
+  },
+  "definitions": {
+    "probe": {
+      "type": "object",
+      "required": ["path"],
+      "properties": { "path": { "type": "string", "pattern": "^/" } }
+    }
+  }
+}

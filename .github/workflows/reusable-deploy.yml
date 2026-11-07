@@ -1,0 +1,111 @@
+# Reusable: gate check -> preflight -> deploy one already-built image (by digest) to one environment.
+# The same digest is promoted from testing to production; nothing is rebuilt between environments.
+name: reusable-deploy
+
+on:
+  workflow_call:
+    inputs:
+      manifest: { type: string, required: true }
+      environment: { description: "testing | production", type: string, required: true }
+      image: { type: string, required: true }
+      digest: { type: string, required: true }
+      values-dir: { description: Folder with values.yaml and values-<environment>.yaml, type: string, required: true }
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.environment }}-${{ inputs.manifest }}
+  cancel-in-progress: false   # never cancel a rollout half way
+
+jobs:
+  deploy:
+    name: ${{ inputs.environment }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}   # production requires reviewer approval (repo settings)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Gate check (blocks the deploy if not ready)
+        uses: ./actions/gate-check
+        with:
+          manifest: ${{ inputs.manifest }}
+          environment: ${{ inputs.environment }}
+          api-url: ${{ vars.READINESS_API_URL }}
+          api-key: ${{ secrets.READINESS_API_KEY }}
+
+      - name: Resolve release
+        id: rel
+        run: |
+          echo "name=$(yq '.metadata.name' '${{ inputs.manifest }}')" >> "$GITHUB_OUTPUT"
+          [[ "${{ inputs.digest }}" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::digest must be sha256:<64 hex>"; exit 1; }
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+      - uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
+      - uses: azure/aks-set-context@883bdc8d8d1d0fd87e66cc4ba6f0b618f9eb5281 # v5.0.1
+        with:
+          resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ vars.AKS_CLUSTER_NAME }}
+
+      - name: Preflight
+        env:
+          NS: ${{ inputs.environment }}
+          VALUES: ${{ inputs.values-dir }}
+        run: |
+          set -euo pipefail
+          repo="${{ inputs.image }}"; repo_name="${repo#*/}"
+          echo "::group::Image exists in ACR"
+          az acr manifest show-metadata --registry "${{ vars.ACR_NAME }}" --name "$repo_name@${{ inputs.digest }}" >/dev/null
+          echo "::endgroup::"
+          echo "::group::Namespace exists"
+          kubectl get namespace "$NS" >/dev/null
+          echo "::endgroup::"
+          echo "::group::Chart renders and validates against the cluster API"
+          helm lint charts/web-app -f "$VALUES/values.yaml" -f "$VALUES/values-$NS.yaml" \
+            --set image.repository="$repo" --set image.digest="${{ inputs.digest }}"
+          helm template "${{ steps.rel.outputs.name }}" charts/web-app -n "$NS" \
+            -f "$VALUES/values.yaml" -f "$VALUES/values-$NS.yaml" \
+            --set image.repository="$repo" --set image.digest="${{ inputs.digest }}" \
+            | kubectl apply --dry-run=server -n "$NS" -f -
+          echo "::endgroup::"
+
+      - name: "Deploy (atomic: rolls back automatically on failure)"
+        env:
+          NS: ${{ inputs.environment }}
+          VALUES: ${{ inputs.values-dir }}
+        run: |
+          helm upgrade --install "${{ steps.rel.outputs.name }}" charts/web-app -n "$NS" \
+            -f "$VALUES/values.yaml" -f "$VALUES/values-$NS.yaml" \
+            --set image.repository="${{ inputs.image }}" --set image.digest="${{ inputs.digest }}" \
+            --atomic --wait --timeout 6m --history-max 10
+
+      - name: Smoke test
+        env:
+          NS: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          kubectl -n "$NS" rollout status "deploy/${{ steps.rel.outputs.name }}" --timeout 2m
+          # Port-forward works for any image (no curl needed inside the container) and respects the readiness gate.
+          kubectl -n "$NS" port-forward "svc/${{ steps.rel.outputs.name }}" 18080:80 >/tmp/pf.log 2>&1 &
+          pf=$!; trap 'kill $pf' EXIT
+          for _ in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:18080/ && break; sleep 1; done
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:18080/)
+          echo "GET / -> HTTP $code"
+          # Any non-5xx response proves the service is up behind its Service; readiness was already gated by the probe.
+          [[ "$code" != "000" && "$code" -lt 500 ]] || { echo "::error::service is not answering (HTTP $code)"; exit 1; }
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### ${{ steps.rel.outputs.name }} → ${{ inputs.environment }}"
+            echo "Image: \`${{ inputs.image }}@${{ inputs.digest }}\`"
+            echo "Rollback: \`helm -n ${{ inputs.environment }} rollback ${{ steps.rel.outputs.name }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

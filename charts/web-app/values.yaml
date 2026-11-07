@@ -1,0 +1,101 @@
+# Defaults are production-safe. Each app overrides only what differs (see apps/*/deploy/values-*.yaml).
+
+nameOverride: ""
+
+image:
+  repository: ""          # e.g. launchpadacr.azurecr.io/readiness-api
+  # Deploy by digest so the image tested in Testing is byte-for-byte what reaches Production.
+  digest: ""              # sha256:...  (takes precedence over tag)
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+containerPort: 8080
+# Optional separate port for health/metrics (e.g. Spring Boot management port). 0 = use containerPort.
+managementPort: 0
+
+probes:
+  liveness: { path: /healthz, initialDelaySeconds: 0, periodSeconds: 10, failureThreshold: 3 }
+  readiness: { path: /healthz, initialDelaySeconds: 0, periodSeconds: 5, failureThreshold: 3 }
+  # Startup probe protects slow-booting apps (JVM) from being killed by liveness while starting.
+  startup: { path: "", periodSeconds: 5, failureThreshold: 30 }
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+terminationGracePeriodSeconds: 30
+# Pause before SIGTERM so the load balancer stops sending traffic first.
+preStopSleepSeconds: 5
+
+env: []                   # [{ name: FOO, value: bar }]
+
+serviceAccount:
+  create: true
+  name: ""
+  # Azure Workload Identity: client id of the user-assigned managed identity created by
+  # infra/modules/app-onboarding. Empty = the pod gets no Azure identity.
+  workloadIdentityClientId: ""
+
+# Secrets from Azure Key Vault via the Secrets Store CSI driver, synced to env vars.
+keyVault:
+  enabled: false
+  name: ""
+  tenantId: ""
+  secrets: []             # [{ objectName: db-password, envName: DB_PASSWORD }]
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: webapprouting.kubernetes.azure.com
+  host: ""
+  tlsSecretName: ""
+  annotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+
+# Writable emptyDir mounts for apps that need scratch space with a read-only root filesystem.
+writablePaths: [/tmp]
+
+networkPolicy:
+  enabled: true
+  # Namespaces allowed to call this app (by kubernetes.io/metadata.name). Same-namespace traffic is always allowed.
+  allowFromNamespaces: [app-routing-system]
+
+# Datadog unified service tagging and (optional) automatic APM library injection.
+datadog:
+  enabled: true
+  env: ""                 # defaults to the release namespace
+  service: ""             # defaults to the app name
+  version: ""             # defaults to the image tag or digest
+  # One of: java, dotnet, js, python, ruby, php. Empty = no injection (e.g. static sites).
+  injectLanguage: ""
+  # Library major version to inject (pin a major, e.g. "v1" for Java); Renovate can bump it.
+  libVersion: "v1"
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

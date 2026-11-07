@@ -1,0 +1,8 @@
+replicaCount: 1
+podDisruptionBudget: { enabled: false }
+# Filled from `terraform output` (see docs/ONBOARD-A-NEW-APP.md). Client ids and names are not secrets.
+serviceAccount:
+  workloadIdentityClientId: "00000000-0000-0000-0000-000000000000"
+keyVault:
+  name: "REPLACE_WITH_KEY_VAULT_NAME"
+  tenantId: "00000000-0000-0000-0000-000000000000"

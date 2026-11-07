@@ -1,0 +1,6 @@
+# Every change needs a review from the owning team. Branch protection on main enforces this.
+*                       @AdithiyaS
+/spec/                  @AdithiyaS
+/charts/                @AdithiyaS
+/infra/                 @AdithiyaS
+/.github/workflows/     @AdithiyaS

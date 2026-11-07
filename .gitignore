@@ -1,0 +1,23 @@
+# Build output
+**/target/
+**/node_modules/
+apps/readiness-board/dist/
+**/coverage/
+# actions/gate-check/dist is committed on purpose: GitHub runs the bundled Action directly.
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Local
+.env
+.env.*
+*.log
+.DS_Store
+.idea/
+.vscode/
+k6-*.json

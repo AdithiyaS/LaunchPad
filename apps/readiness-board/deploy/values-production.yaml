@@ -1,0 +1,9 @@
+replicaCount: 2
+env:
+  - { name: API_UPSTREAM, value: "http://readiness-api" }
+  - { name: APP_ENV, value: production }
+  - { name: DD_RUM_APPLICATION_ID, value: "" }
+  - { name: DD_RUM_CLIENT_TOKEN, value: "" }
+ingress:
+  enabled: true
+  host: "REPLACE_WITH_PRODUCTION_HOST"

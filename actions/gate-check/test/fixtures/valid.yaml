@@ -1,0 +1,17 @@
+apiVersion: launchpad.dev/v1
+kind: Application
+metadata:
+  name: sample-app
+  owner: app-team
+  supportOwner: platform-oncall
+  repository: https://github.com/example/sample-app
+  dataClassification: internal
+spec:
+  runtime:
+    port: 8080
+    health: { liveness: /healthz/live, readiness: /healthz/ready }
+  build: { context: ., dockerfile: Dockerfile, test: make test }
+  environments: [testing, production]
+  exposure: internal
+gates:
+  - { id: app-scope, status: complete, owner: app-team, evidence: "https://example.com/intake" }

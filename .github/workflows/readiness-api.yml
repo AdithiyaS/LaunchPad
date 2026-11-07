@@ -1,0 +1,51 @@
+# readiness-api: build once, deploy to testing, then promote the same digest to production after approval.
+name: readiness-api
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/readiness-api/**, charts/web-app/**, actions/gate-check/**, spec/**, .github/workflows/readiness-api.yml, .github/workflows/reusable-*.yml]
+  pull_request:
+    paths: [apps/readiness-api/**, charts/web-app/**, actions/gate-check/**, spec/**, .github/workflows/readiness-api.yml, .github/workflows/reusable-*.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readiness-api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build.yml
+    permissions: { contents: read, id-token: write, security-events: write }
+    with:
+      manifest: apps/readiness-api/launchpad.yaml
+      toolchain: java
+      push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+  testing:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    uses: ./.github/workflows/reusable-deploy.yml
+    permissions: { contents: read, id-token: write }
+    secrets: inherit
+    with:
+      manifest: apps/readiness-api/launchpad.yaml
+      environment: testing
+      image: ${{ needs.build.outputs.image }}
+      digest: ${{ needs.build.outputs.digest }}
+      values-dir: apps/readiness-api/deploy
+
+  production:
+    needs: [build, testing]
+    uses: ./.github/workflows/reusable-deploy.yml
+    permissions: { contents: read, id-token: write }
+    secrets: inherit
+    with:
+      manifest: apps/readiness-api/launchpad.yaml
+      environment: production
+      image: ${{ needs.build.outputs.image }}
+      digest: ${{ needs.build.outputs.digest }}   # same digest that passed testing
+      values-dir: apps/readiness-api/deploy

@@ -1,0 +1,46 @@
+# LaunchPad manifest: the contract between this app and the deployment kit.
+apiVersion: launchpad.dev/v1
+kind: Application
+metadata:
+  name: readiness-board
+  description: Web dashboard showing every onboarded app and the gates that block it.
+  owner: platform-team
+  supportOwner: platform-oncall
+  repository: https://github.com/AdithiyaS/launchpad
+  dataClassification: internal
+spec:
+  runtime:
+    port: 8080
+    health:
+      liveness: /healthz
+      readiness: /healthz
+  build:
+    context: .
+    dockerfile: apps/readiness-board/Dockerfile
+    test: cd apps/readiness-board && npm ci && npm run typecheck && npm run test:coverage
+  environments: [testing, production]
+  exposure: public
+
+gates:
+  - { id: app-scope, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/launchpad.yaml" }
+  - { id: repo-access, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/CODEOWNERS" }
+  - { id: architecture, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md" }
+  - { id: dependencies, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md#dependencies" }
+  - { id: data-store, status: n/a, reason: "Stateless static site; all data comes from readiness-api." }
+  - { id: environments, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/infra/platform/main.tf" }
+  - { id: identity, status: n/a, reason: "Serves static files and proxies to the API; needs no Azure identity." }
+  - { id: secrets-config, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/nginx/default.conf.template" }
+  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/Dockerfile" }
+  - { id: pipeline, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/workflows/reusable-build.yml" }
+  - { id: preflight, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/.github/workflows/reusable-deploy.yml" }
+  - { id: static-analysis, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/security/code-scanning" }
+  - { id: exposure-review, status: not-started, owner: security-team }
+  - { id: pen-test, status: not-started, owner: security-team }
+  - { id: telemetry, status: in-progress, owner: platform-team, notes: "RUM wired; enable with DD_RUM_* values in Testing." }
+  - { id: alerting, status: not-started, owner: platform-team }
+  - { id: catalog-entry, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/entity.datadog.yaml" }
+  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/actions/workflows/readiness-board.yml" }
+  - { id: load, status: not-started, owner: platform-team }
+  - { id: stress, status: not-started, owner: platform-team }
+  - { id: runbook, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/launchpad/blob/main/docs/RUNBOOK.md" }
+  - { id: release-approval, status: not-started, owner: platform-team }

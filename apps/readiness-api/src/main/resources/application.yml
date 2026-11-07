@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: readiness-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/readiness}
+    username: ${DB_USER:readiness}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema; Hibernate only checks it matches.
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    baseline-on-migrate: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true   # Mirrors the JSON schema's additionalProperties: false.
+  mvc:
+    problemdetails:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+launchpad:
+  security:
+    # Comma-separated; supplied from Key Vault in Azure. Empty means writes are rejected.
+    api-keys: ${LAUNCHPAD_API_KEYS:}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}   # Probes and metrics stay off the public port.
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    version: ${DD_VERSION:local}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}   # JSON logs; Datadog correlates them with traces via injected trace ids.
+  level:
+    dev.launchpad: INFO

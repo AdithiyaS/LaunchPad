@@ -1,0 +1,11 @@
+replicaCount: 1
+podDisruptionBudget: { enabled: false }
+env:
+  - { name: API_UPSTREAM, value: "http://readiness-api" }
+  - { name: APP_ENV, value: testing }
+  # Optional Datadog RUM (browser) credentials; client tokens are designed to be public.
+  - { name: DD_RUM_APPLICATION_ID, value: "" }
+  - { name: DD_RUM_CLIENT_TOKEN, value: "" }
+ingress:
+  enabled: true
+  host: "REPLACE_WITH_TESTING_HOST"   # e.g. board-testing.<ip>.nip.io for a no-cost demo

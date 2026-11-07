@@ -1,0 +1,48 @@
+# Static checks for the kit itself: Helm chart and Terraform.
+name: platform-checks
+
+on:
+  pull_request:
+    paths: [charts/**, infra/**, apps/*/deploy/**, .github/workflows/platform-checks.yml]
+  push:
+    branches: [main]
+    paths: [charts/**, infra/**, apps/*/deploy/**]
+
+permissions:
+  contents: read
+
+jobs:
+  chart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+      - name: Lint and render every app against the schema
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          for dir in apps/*/deploy; do
+            for env in testing production; do
+              echo "::group::$dir ($env)"
+              args=(-f "$dir/values.yaml" -f "$dir/values-$env.yaml" --set image.repository=example.azurecr.io/app --set image.digest=sha256:$(printf 'a%.0s' {1..64}))
+              helm lint --strict charts/web-app "${args[@]}"
+              helm template app charts/web-app "${args[@]}" \
+                | ./kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.32.0
+              echo "::endgroup::"
+            done
+          done
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - run: terraform fmt -check -recursive infra
+      - name: Validate
+        run: |
+          for d in infra/platform infra/modules/app-onboarding; do
+            terraform -chdir="$d" init -backend=false -input=false
+            terraform -chdir="$d" validate
+          done

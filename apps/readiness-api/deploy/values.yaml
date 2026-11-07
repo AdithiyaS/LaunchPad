@@ -1,0 +1,21 @@
+# Shared values for readiness-api in every environment. The pipeline sets image.repository and image.digest.
+containerPort: 8080
+managementPort: 8081
+probes:
+  liveness: { path: /actuator/health/liveness, initialDelaySeconds: 0, periodSeconds: 10, failureThreshold: 3 }
+  readiness: { path: /actuator/health/readiness, initialDelaySeconds: 0, periodSeconds: 5, failureThreshold: 3 }
+  startup: { path: /actuator/health/liveness, periodSeconds: 5, failureThreshold: 36 }   # up to 3 min for JVM start
+resources:
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { memory: 768Mi }
+env:
+  - { name: DB_URL, value: "jdbc:postgresql://readiness-postgres:5432/readiness" }
+  - { name: DB_USER, value: readiness }
+keyVault:
+  enabled: true
+  secrets:
+    - { objectName: db-password, envName: DB_PASSWORD }
+    - { objectName: readiness-api-keys, envName: LAUNCHPAD_API_KEYS }
+datadog:
+  injectLanguage: java
+writablePaths: [/tmp]

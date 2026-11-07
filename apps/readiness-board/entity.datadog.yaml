@@ -1,0 +1,21 @@
+# Datadog Software Catalog entity (schema v3). Keep ownership and links in sync with launchpad.yaml.
+apiVersion: v3
+kind: service
+metadata:
+  name: readiness-board
+  displayName: Readiness Board
+  owner: platform-team
+  description: Dashboard of release readiness for every onboarded app.
+  links:
+    - { name: Source, type: repo, provider: github, url: "https://github.com/AdithiyaS/launchpad/tree/main/apps/readiness-board" }
+    - { name: Runbook, type: runbook, url: "https://github.com/AdithiyaS/launchpad/blob/main/docs/RUNBOOK.md" }
+    - { name: Architecture, type: doc, url: "https://github.com/AdithiyaS/launchpad/blob/main/docs/ARCHITECTURE.md" }
+    - { name: Release checklist, type: doc, url: "https://github.com/AdithiyaS/launchpad/blob/main/apps/readiness-board/launchpad.yaml" }
+spec:
+  lifecycle: production
+  tier: "3"
+  type: web
+  languages:
+    - js
+  dependsOn:
+    - service:readiness-api

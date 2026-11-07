@@ -1,0 +1,17 @@
+# One-time bootstrap (run by an admin after `terraform apply`): kubectl apply -f infra/k8s/namespaces.yaml
+# Namespaces map 1:1 to GitHub environments. Pod Security Admission enforces the restricted profile.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: testing
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
