@@ -391,6 +391,330 @@
       }
     },
     {
+      "name": "evidence that is free text is an error and does not satisfy",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "environments",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/environments"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "preflight",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/preflight"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "evidence": "lol trust me"
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": [
+          "LP006"
+        ]
+      }
+    },
+    {
+      "name": "evidence that is a javascript link is an error and does not satisfy",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "environments",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/environments"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "preflight",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/preflight"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "evidence": "javascript:alert(1)"
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": [
+          "LP006"
+        ]
+      }
+    },
+    {
+      "name": "evidence that is an unencrypted link is an error and does not satisfy",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "environments",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/environments"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "preflight",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/preflight"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "evidence": "http://example.com/x"
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": [
+          "LP006"
+        ]
+      }
+    },
+    {
+      "name": "evidence that is a path outside the repository is an error and does not satisfy",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "environments",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/environments"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "preflight",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/preflight"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "evidence": "../secrets/report.pdf"
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": [
+          "LP006"
+        ]
+      }
+    },
+    {
       "name": "in-progress and blocked gates block",
       "environment": "testing",
       "input": {

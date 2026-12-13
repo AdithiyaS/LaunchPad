@@ -25,7 +25,7 @@ public final class EvaluationModels {
     public record EvaluationInput(List<Environment> environments, Exposure exposure, List<GateEntry> gates) {}
 
     public enum ErrorCode {
-        LP001, LP002, LP003, LP004, LP005
+        LP001, LP002, LP003, LP004, LP005, LP006
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)

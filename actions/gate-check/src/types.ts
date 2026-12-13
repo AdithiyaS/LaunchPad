@@ -52,7 +52,7 @@ export interface EvaluationInput {
   gates: GateEntry[];
 }
 
-export type ErrorCode = 'LP001' | 'LP002' | 'LP003' | 'LP004' | 'LP005';
+export type ErrorCode = 'LP001' | 'LP002' | 'LP003' | 'LP004' | 'LP005' | 'LP006';
 
 export interface EvaluationError {
   code: ErrorCode;

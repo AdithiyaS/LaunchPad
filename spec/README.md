@@ -18,6 +18,7 @@ Given an app manifest, the catalog, and a target environment:
    - `LP002` a gate id appears more than once.
    - `LP003` a gate is `n/a` without a `reason`.
    - `LP004` a gate is `complete` without `evidence`.
+   - `LP006` evidence is neither an `https://` link nor a file path inside the repository.
    - `LP005` the target environment is not in `spec.environments`.
 2. **Select required gates**: catalog gates whose `requiredFor` contains the environment, in catalog order.
 3. **Apply conditions**: a gate with `appliesWhen` that does not match the app (for example `exposure: public` on an internal app) is automatically satisfied and reported as *not applicable*.

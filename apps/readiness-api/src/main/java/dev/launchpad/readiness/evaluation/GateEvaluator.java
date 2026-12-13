@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Decides whether an application may be deployed to an environment.
@@ -21,6 +22,10 @@ import java.util.Objects;
  * which the TypeScript gate-check Action must also pass, so both implementations always agree.
  */
 public final class GateEvaluator {
+
+    private static final Pattern HTTPS_LINK =
+            Pattern.compile("https://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?([/?#][!-~]*)?");
+    private static final Pattern REPO_PATH = Pattern.compile("(?!.*\\.\\.)[A-Za-z0-9._][A-Za-z0-9._/-]*");
 
     private final GateCatalog catalog;
 
@@ -50,6 +55,10 @@ public final class GateEvaluator {
             if (entry.status() == GateStatus.COMPLETE && isBlank(entry.evidence())) {
                 errors.add(new EvaluationError(ErrorCode.LP004, entry.id(),
                         "Gate \"%s\" is complete but links no evidence.".formatted(entry.id())));
+            }
+            if (!isBlank(entry.evidence()) && !isEvidenceReference(entry.evidence())) {
+                errors.add(new EvaluationError(ErrorCode.LP006, entry.id(),
+                        "Evidence for gate \"%s\" must be an https link or a file path in the repository.".formatted(entry.id())));
             }
             entries.put(entry.id(), entry);
         }
@@ -91,10 +100,15 @@ public final class GateEvaluator {
             return false;
         }
         return switch (entry.status()) {
-            case COMPLETE -> !isBlank(entry.evidence());
+            case COMPLETE -> isEvidenceReference(entry.evidence());
             case NOT_APPLICABLE -> !isBlank(entry.reason());
             default -> false;
         };
+    }
+
+    /** Free text is not evidence. Whether the target is real is checked by the pipeline. */
+    private static boolean isEvidenceReference(String value) {
+        return value != null && (HTTPS_LINK.matcher(value).matches() || REPO_PATH.matcher(value).matches());
     }
 
     private static boolean isBlank(String value) {

@@ -34,6 +34,13 @@ export function evaluate(catalog: Catalog, input: EvaluationInput, environment: 
     if (entry.status === 'complete' && isBlank(entry.evidence)) {
       errors.push({ code: 'LP004', gateId: entry.id, message: `Gate "${entry.id}" is complete but links no evidence.` });
     }
+    if (!isBlank(entry.evidence) && !isEvidenceReference(entry.evidence)) {
+      errors.push({
+        code: 'LP006',
+        gateId: entry.id,
+        message: `Evidence for gate "${entry.id}" must be an https link or a file path in the repository.`,
+      });
+    }
     entries.set(entry.id, entry);
   }
 
@@ -79,13 +86,21 @@ function applies(gate: CatalogGate, input: EvaluationInput): boolean {
 
 function isSatisfied(entry: GateEntry | undefined): boolean {
   if (!entry) return false;
-  if (entry.status === 'complete') return !isBlank(entry.evidence);
+  if (entry.status === 'complete') return isEvidenceReference(entry.evidence);
   if (entry.status === 'n/a') return !isBlank(entry.reason);
   return false;
 }
 
 function describeCondition(gate: CatalogGate): string {
   return gate.appliesWhen?.exposure ? `Applies only to ${gate.appliesWhen.exposure} apps.` : 'Not applicable.';
+}
+
+const HTTPS_LINK = /^https:\/\/[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?([/?#][!-~]*)?$/;
+const REPO_PATH = /^(?!.*\.\.)[A-Za-z0-9._][A-Za-z0-9._/-]*$/;
+
+/** Free text such as "done" with spaces is not evidence. Whether the target is real is checked separately. */
+export function isEvidenceReference(value: string | undefined): boolean {
+  return value !== undefined && (HTTPS_LINK.test(value) || REPO_PATH.test(value));
 }
 
 function isBlank(value: string | undefined): boolean {
