@@ -30,12 +30,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -60,16 +54,52 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -108,12 +138,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -136,12 +160,43 @@
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/pipeline"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -182,12 +237,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "secrets-config",
             "status": "complete",
             "owner": "platform-team",
@@ -206,12 +255,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -221,6 +264,43 @@
             "id": "identity",
             "status": "n/a",
             "reason": "Static site with no cloud identity"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -259,12 +339,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "secrets-config",
             "status": "complete",
             "owner": "platform-team",
@@ -283,12 +357,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -297,6 +365,43 @@
           {
             "id": "identity",
             "status": "n/a"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -339,12 +444,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -363,12 +462,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -377,6 +470,48 @@
           {
             "id": "container",
             "status": "complete"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -419,12 +554,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -443,12 +572,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -458,6 +581,48 @@
             "id": "container",
             "status": "complete",
             "evidence": "lol trust me"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -500,12 +665,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -524,12 +683,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -539,6 +692,48 @@
             "id": "container",
             "status": "complete",
             "evidence": "javascript:alert(1)"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -581,12 +776,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -605,12 +794,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -620,6 +803,48 @@
             "id": "container",
             "status": "complete",
             "evidence": "http://example.com/x"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -662,12 +887,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -686,12 +905,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -701,6 +914,48 @@
             "id": "container",
             "status": "complete",
             "evidence": "../secrets/report.pdf"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -743,12 +998,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -761,33 +1010,59 @@
             "evidence": "https://example.com/evidence/secrets-config"
           },
           {
-            "id": "container",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/container"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/static-analysis"
           },
           {
-            "id": "pipeline",
+            "id": "container",
             "status": "in-progress"
           },
           {
-            "id": "preflight",
+            "id": "pipeline",
             "status": "blocked",
             "notes": "waiting on namespace"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
       "expect": {
         "ready": false,
         "blocking": [
-          "pipeline",
-          "preflight"
+          "container",
+          "pipeline"
         ],
         "errors": []
       }
@@ -821,12 +1096,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -851,12 +1120,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -866,6 +1129,48 @@
             "id": "made-up-gate",
             "status": "complete",
             "evidence": "https://example.com"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -906,12 +1211,6 @@
             "evidence": "https://example.com/evidence/dependencies"
           },
           {
-            "id": "environments",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/environments"
-          },
-          {
             "id": "identity",
             "status": "complete",
             "owner": "platform-team",
@@ -936,12 +1235,6 @@
             "evidence": "https://example.com/evidence/pipeline"
           },
           {
-            "id": "preflight",
-            "status": "complete",
-            "owner": "platform-team",
-            "evidence": "https://example.com/evidence/preflight"
-          },
-          {
             "id": "static-analysis",
             "status": "complete",
             "owner": "platform-team",
@@ -952,6 +1245,48 @@
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/app-scope"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -1091,6 +1426,108 @@
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/release-approval"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "architecture",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "data-store",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "environments",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "preflight",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "telemetry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "alerting",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "catalog-entry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "functional",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "load",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "stress",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "runbook",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "release-approval",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
@@ -1232,6 +1669,108 @@
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/release-approval"
           }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "architecture",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "data-store",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "environments",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "preflight",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "telemetry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "alerting",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "catalog-entry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "functional",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "load",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "stress",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "runbook",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "release-approval",
+            "state": "verified",
+            "detail": "Checked."
+          }
         ]
       },
       "expect": {
@@ -1370,6 +1909,108 @@
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/release-approval"
           }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "architecture",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "data-store",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "environments",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "preflight",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "telemetry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "alerting",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "catalog-entry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "functional",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "load",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "stress",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "runbook",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "release-approval",
+            "state": "verified",
+            "detail": "Checked."
+          }
         ]
       },
       "expect": {
@@ -1408,6 +2049,763 @@
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "architecture",
+          "data-store",
+          "environments",
+          "preflight",
+          "telemetry",
+          "alerting",
+          "catalog-entry",
+          "functional",
+          "load",
+          "stress",
+          "runbook",
+          "release-approval"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "evidence that is failed on an automated gate blocks",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "failed",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "evidence that is reopened on an automated gate blocks",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "reopened",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "evidence that is unchecked on an automated gate blocks",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "unchecked",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "evidence that is linked on an automated gate blocks",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "linked",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "evidence that is linked on a document gate satisfies",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "linked",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": true,
+        "blocking": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "claims nobody checked block",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": []
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "app-scope",
+          "repo-access",
+          "dependencies",
+          "identity",
+          "secrets-config",
+          "container",
+          "pipeline",
+          "static-analysis"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "skipping a test with only a reason blocks",
+      "environment": "production",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "architecture",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/architecture"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "data-store",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/data-store"
           },
           {
             "id": "environments",
@@ -1450,23 +2848,398 @@
             "status": "complete",
             "owner": "platform-team",
             "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "telemetry",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/telemetry"
+          },
+          {
+            "id": "alerting",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/alerting"
+          },
+          {
+            "id": "catalog-entry",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/catalog-entry"
+          },
+          {
+            "id": "functional",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/functional"
+          },
+          {
+            "id": "stress",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/stress"
+          },
+          {
+            "id": "runbook",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/runbook"
+          },
+          {
+            "id": "release-approval",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/release-approval"
+          },
+          {
+            "id": "load",
+            "status": "n/a",
+            "reason": "Low traffic"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "architecture",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "data-store",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "environments",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "preflight",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "telemetry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "alerting",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "catalog-entry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "functional",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "stress",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "runbook",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "release-approval",
+            "state": "verified",
+            "detail": "Checked."
           }
         ]
       },
       "expect": {
         "ready": false,
         "blocking": [
-          "architecture",
-          "data-store",
-          "telemetry",
-          "alerting",
-          "catalog-entry",
-          "functional",
-          "load",
-          "stress",
-          "runbook",
-          "release-approval"
+          "load"
         ],
+        "errors": []
+      }
+    },
+    {
+      "name": "skipping a test with verified sign-off satisfies",
+      "environment": "production",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "architecture",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/architecture"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "data-store",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/data-store"
+          },
+          {
+            "id": "environments",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/environments"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "preflight",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/preflight"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          },
+          {
+            "id": "telemetry",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/telemetry"
+          },
+          {
+            "id": "alerting",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/alerting"
+          },
+          {
+            "id": "catalog-entry",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/catalog-entry"
+          },
+          {
+            "id": "functional",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/functional"
+          },
+          {
+            "id": "stress",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/stress"
+          },
+          {
+            "id": "runbook",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/runbook"
+          },
+          {
+            "id": "release-approval",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/release-approval"
+          },
+          {
+            "id": "load",
+            "status": "n/a",
+            "reason": "Low traffic",
+            "evidence": "https://github.com/example/app/pull/7"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "architecture",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "data-store",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "environments",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "preflight",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "telemetry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "alerting",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "catalog-entry",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "functional",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "load",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "stress",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "runbook",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "release-approval",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": true,
+        "blocking": [],
         "errors": []
       }
     }

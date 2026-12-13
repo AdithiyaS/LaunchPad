@@ -16,6 +16,10 @@ inputs:
     description: Fail the step when the app is not ready. Set to false for report-only runs on pull requests.
     required: false
     default: "true"
+  github-token:
+    description: Read-only token used to check evidence. Needs contents, actions and pull-requests read access.
+    required: false
+    default: ${{ github.token }}
   api-url:
     description: Optional Readiness API base URL. When set with api-key, the manifest is published for the Readiness Board.
     required: false

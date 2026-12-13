@@ -1,9 +1,10 @@
-import type { Manifest } from './types.js';
+import type { Check, Manifest } from './types.js';
 
 export interface PublishOptions {
   apiUrl: string;
   apiKey: string;
   manifest: Manifest;
+  checks: Check[];
   commitSha?: string;
   runUrl?: string;
   fetchImpl?: typeof fetch;
@@ -17,7 +18,7 @@ export interface PublishOptions {
 export async function publishManifest(opts: PublishOptions): Promise<void> {
   const doFetch = opts.fetchImpl ?? fetch;
   const url = `${opts.apiUrl.replace(/\/+$/, '')}/api/v1/apps/${encodeURIComponent(opts.manifest.metadata.name)}/manifest`;
-  const body: Record<string, unknown> = { manifest: opts.manifest };
+  const body: Record<string, unknown> = { manifest: opts.manifest, checks: opts.checks };
   if (opts.commitSha) body.commitSha = opts.commitSha;
   if (opts.runUrl) body.runUrl = opts.runUrl;
 

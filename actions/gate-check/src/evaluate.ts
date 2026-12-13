@@ -1,6 +1,8 @@
 import type {
   Catalog,
   CatalogGate,
+  Check,
+  CheckState,
   Environment,
   EvaluationError,
   EvaluationInput,
@@ -18,6 +20,7 @@ export function evaluate(catalog: Catalog, input: EvaluationInput, environment: 
   const errors: EvaluationError[] = [];
   const known = new Map(catalog.gates.map((g) => [g.id, g]));
   const entries = new Map<string, GateEntry>();
+  const checks = new Map((input.checks ?? []).map((c) => [c.gateId, c]));
 
   for (const entry of input.gates) {
     if (!known.has(entry.id)) {
@@ -53,20 +56,21 @@ export function evaluate(catalog: Catalog, input: EvaluationInput, environment: 
 
   const gates: GateResult[] = catalog.gates
     .filter((g) => g.requiredFor.includes(environment))
-    .map((g) => toResult(g, entries.get(g.id), input));
+    .map((g) => toResult(g, entries.get(g.id), input, checks.get(g.id)));
 
   const blocking = gates.filter((g) => g.outcome === 'unsatisfied').map((g) => g.id);
 
   return { environment, ready: errors.length === 0 && blocking.length === 0, blocking, errors, gates };
 }
 
-function toResult(gate: CatalogGate, entry: GateEntry | undefined, input: EvaluationInput): GateResult {
+function toResult(gate: CatalogGate, entry: GateEntry | undefined, input: EvaluationInput, check: Check | undefined): GateResult {
   const base: GateResult = {
     id: gate.id,
     title: gate.title,
     category: gate.category,
     status: entry?.status ?? 'not-started',
     outcome: 'unsatisfied',
+    proof: gate.proof,
   };
   if (entry?.owner) base.owner = entry.owner;
   if (entry?.evidence) base.evidence = entry.evidence;
@@ -75,7 +79,10 @@ function toResult(gate: CatalogGate, entry: GateEntry | undefined, input: Evalua
   if (!applies(gate, input)) {
     return { ...base, outcome: 'not-applicable', reason: base.reason ?? describeCondition(gate) };
   }
-  return { ...base, outcome: isSatisfied(entry) ? 'satisfied' : 'unsatisfied' };
+  if (needsCheck(gate, entry)) {
+    base.check = check ? { state: check.state, detail: check.detail } : UNCHECKED;
+  }
+  return { ...base, outcome: isSatisfied(gate, entry, base.check?.state) ? 'satisfied' : 'unsatisfied' };
 }
 
 function applies(gate: CatalogGate, input: EvaluationInput): boolean {
@@ -84,11 +91,21 @@ function applies(gate: CatalogGate, input: EvaluationInput): boolean {
   return when.exposure === undefined || when.exposure === input.exposure;
 }
 
-function isSatisfied(entry: GateEntry | undefined): boolean {
+const UNCHECKED = { state: 'unchecked', detail: 'The pipeline has not checked this evidence yet.' } as const;
+
+/** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */
+export function needsCheck(gate: CatalogGate, entry: GateEntry | undefined): boolean {
+  if (entry?.status === 'complete') return true;
+  return entry?.status === 'n/a' && gate.proof !== 'document';
+}
+
+function isSatisfied(gate: CatalogGate, entry: GateEntry | undefined, state: CheckState | undefined): boolean {
   if (!entry) return false;
-  if (entry.status === 'complete') return isEvidenceReference(entry.evidence);
-  if (entry.status === 'n/a') return !isBlank(entry.reason);
-  return false;
+  if (entry.status === 'n/a') {
+    return !isBlank(entry.reason) && (gate.proof === 'document' || (isEvidenceReference(entry.evidence) && state === 'verified'));
+  }
+  if (entry.status !== 'complete' || !isEvidenceReference(entry.evidence)) return false;
+  return state === 'verified' || (state === 'linked' && gate.proof === 'document');
 }
 
 function describeCondition(gate: CatalogGate): string {

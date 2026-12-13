@@ -1,6 +1,8 @@
 package dev.launchpad.readiness.app;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.launchpad.readiness.evaluation.Environment;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Check;
 import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationInput;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateEntry;
 import dev.launchpad.readiness.evaluation.Exposure;
@@ -24,6 +26,8 @@ public record Manifest(
 
     public static final String NAME_PATTERN = "^[a-z][a-z0-9-]{1,38}[a-z0-9]$";
 
+    static final String GLOB_PATTERN = "^[A-Za-z0-9._*][A-Za-z0-9._*/-]*$";
+
     public record Metadata(
             @NotBlank @Pattern(regexp = NAME_PATTERN) String name,
             @Size(max = 280) String description,
@@ -36,7 +40,16 @@ public record Manifest(
             @NotNull @Valid Runtime runtime,
             @NotNull @Valid Build build,
             @NotEmpty List<@NotNull Environment> environments,
-            @NotNull Exposure exposure) {}
+            @NotNull Exposure exposure,
+            @Valid Areas areas,
+            List<@NotNull @Pattern(regexp = "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$") String> approvers) {}
+
+    /** Files behind each kind of risk. Used by the pipeline to decide which gates a change reopens. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Areas(
+            @Size(min = 1) List<@NotNull @Pattern(regexp = GLOB_PATTERN) String> code,
+            @Size(min = 1) List<@NotNull @Pattern(regexp = GLOB_PATTERN) String> security,
+            @Size(min = 1) List<@NotNull @Pattern(regexp = GLOB_PATTERN) String> infrastructure) {}
 
     public record Runtime(@Min(1024) @Max(65535) int port, @NotNull @Valid Health health) {}
 
@@ -44,7 +57,7 @@ public record Manifest(
 
     public record Build(@NotBlank String context, @NotBlank String dockerfile, @NotBlank String test) {}
 
-    public EvaluationInput toEvaluationInput() {
-        return new EvaluationInput(spec.environments(), spec.exposure(), gates);
+    public EvaluationInput toEvaluationInput(List<Check> checks) {
+        return new EvaluationInput(spec.environments(), spec.exposure(), gates, checks);
     }
 }

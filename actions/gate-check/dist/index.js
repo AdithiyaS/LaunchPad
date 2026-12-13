@@ -2160,9 +2160,9 @@ var require_dispatcher_base = __commonJS({
       }
       close(callback) {
         if (callback === void 0) {
-          return new Promise((resolve, reject) => {
+          return new Promise((resolve2, reject) => {
             this.close((err, data) => {
-              return err ? reject(err) : resolve(data);
+              return err ? reject(err) : resolve2(data);
             });
           });
         }
@@ -2200,12 +2200,12 @@ var require_dispatcher_base = __commonJS({
           err = null;
         }
         if (callback === void 0) {
-          return new Promise((resolve, reject) => {
+          return new Promise((resolve2, reject) => {
             this.destroy(err, (err2, data) => {
               return err2 ? (
                 /* istanbul ignore next: should never error */
                 reject(err2)
-              ) : resolve(data);
+              ) : resolve2(data);
             });
           });
         }
@@ -4472,8 +4472,8 @@ var require_util2 = __commonJS({
     function createDeferredPromise() {
       let res;
       let rej;
-      const promise = new Promise((resolve, reject) => {
-        res = resolve;
+      const promise = new Promise((resolve2, reject) => {
+        res = resolve2;
         rej = reject;
       });
       return { promise, resolve: res, reject: rej };
@@ -6724,12 +6724,12 @@ upgrade: ${upgrade}\r
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve, reject) => {
+      const waitForDrain = () => new Promise((resolve2, reject) => {
         assert(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve;
+          callback = resolve2;
         }
       });
       socket.on("close", onDrain).on("drain", onDrain);
@@ -7399,12 +7399,12 @@ var require_client_h2 = __commonJS({
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve, reject) => {
+      const waitForDrain = () => new Promise((resolve2, reject) => {
         assert(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve;
+          callback = resolve2;
         }
       });
       h2stream.on("close", onDrain).on("drain", onDrain);
@@ -7883,16 +7883,16 @@ var require_client = __commonJS({
         return this[kNeedDrain] < 2;
       }
       async [kClose]() {
-        return new Promise((resolve) => {
+        return new Promise((resolve2) => {
           if (this[kSize]) {
-            this[kClosedResolve] = resolve;
+            this[kClosedResolve] = resolve2;
           } else {
-            resolve(null);
+            resolve2(null);
           }
         });
       }
       async [kDestroy](err) {
-        return new Promise((resolve) => {
+        return new Promise((resolve2) => {
           const requests = this[kQueue].splice(this[kPendingIdx]);
           for (let i = 0; i < requests.length; i++) {
             const request = requests[i];
@@ -7903,7 +7903,7 @@ var require_client = __commonJS({
               this[kClosedResolve]();
               this[kClosedResolve] = null;
             }
-            resolve(null);
+            resolve2(null);
           };
           if (this[kHTTPContext]) {
             this[kHTTPContext].destroy(err, callback);
@@ -7954,7 +7954,7 @@ var require_client = __commonJS({
         });
       }
       try {
-        const socket = await new Promise((resolve, reject) => {
+        const socket = await new Promise((resolve2, reject) => {
           client[kConnector]({
             host,
             hostname,
@@ -7966,7 +7966,7 @@ var require_client = __commonJS({
             if (err) {
               reject(err);
             } else {
-              resolve(socket2);
+              resolve2(socket2);
             }
           });
         });
@@ -8302,8 +8302,8 @@ var require_pool_base = __commonJS({
         if (this[kQueue].isEmpty()) {
           await Promise.all(this[kClients].map((c) => c.close()));
         } else {
-          await new Promise((resolve) => {
-            this[kClosedResolve] = resolve;
+          await new Promise((resolve2) => {
+            this[kClosedResolve] = resolve2;
           });
         }
       }
@@ -9572,7 +9572,7 @@ var require_readable = __commonJS({
         if (this._readableState.closeEmitted) {
           return null;
         }
-        return await new Promise((resolve, reject) => {
+        return await new Promise((resolve2, reject) => {
           if (this[kContentLength] > limit) {
             this.destroy(new AbortError());
           }
@@ -9585,7 +9585,7 @@ var require_readable = __commonJS({
             if (signal?.aborted) {
               reject(signal.reason ?? new AbortError());
             } else {
-              resolve(null);
+              resolve2(null);
             }
           }).on("error", noop).on("data", function(chunk) {
             limit -= chunk.length;
@@ -9604,7 +9604,7 @@ var require_readable = __commonJS({
     }
     async function consume(stream, type) {
       assert(!stream[kConsume]);
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         if (isUnusable(stream)) {
           const rState = stream._readableState;
           if (rState.destroyed && rState.closeEmitted === false) {
@@ -9621,7 +9621,7 @@ var require_readable = __commonJS({
             stream[kConsume] = {
               type,
               stream,
-              resolve,
+              resolve: resolve2,
               reject,
               length: 0,
               body: []
@@ -9691,18 +9691,18 @@ var require_readable = __commonJS({
       return buffer;
     }
     function consumeEnd(consume2) {
-      const { type, body, resolve, stream, length } = consume2;
+      const { type, body, resolve: resolve2, stream, length } = consume2;
       try {
         if (type === "text") {
-          resolve(chunksDecode(body, length));
+          resolve2(chunksDecode(body, length));
         } else if (type === "json") {
-          resolve(JSON.parse(chunksDecode(body, length)));
+          resolve2(JSON.parse(chunksDecode(body, length)));
         } else if (type === "arrayBuffer") {
-          resolve(chunksConcat(body, length).buffer);
+          resolve2(chunksConcat(body, length).buffer);
         } else if (type === "blob") {
-          resolve(new Blob(body, { type: stream[kContentType] }));
+          resolve2(new Blob(body, { type: stream[kContentType] }));
         } else if (type === "bytes") {
-          resolve(chunksConcat(body, length));
+          resolve2(chunksConcat(body, length));
         }
         consumeFinish(consume2);
       } catch (err) {
@@ -9959,9 +9959,9 @@ var require_api_request = __commonJS({
     };
     function request(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           request.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10184,9 +10184,9 @@ var require_api_stream = __commonJS({
     };
     function stream(opts, factory, callback) {
       if (callback === void 0) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           stream.call(this, opts, factory, (err, data) => {
-            return err ? reject(err) : resolve(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10471,9 +10471,9 @@ var require_api_upgrade = __commonJS({
     };
     function upgrade(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           upgrade.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10565,9 +10565,9 @@ var require_api_connect = __commonJS({
     };
     function connect(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           connect.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -11113,7 +11113,7 @@ var require_mock_interceptor = __commonJS({
 var require_mock_client = __commonJS({
   "node_modules/undici/lib/mock/mock-client.js"(exports, module) {
     "use strict";
-    var { promisify } = __require("node:util");
+    var { promisify: promisify2 } = __require("node:util");
     var Client = require_client();
     var { buildMockDispatch } = require_mock_utils();
     var {
@@ -11153,7 +11153,7 @@ var require_mock_client = __commonJS({
         return new MockInterceptor(opts, this[kDispatches]);
       }
       async [kClose]() {
-        await promisify(this[kOriginalClose])();
+        await promisify2(this[kOriginalClose])();
         this[kConnected] = 0;
         this[kMockAgent][Symbols.kClients].delete(this[kOrigin]);
       }
@@ -11166,7 +11166,7 @@ var require_mock_client = __commonJS({
 var require_mock_pool = __commonJS({
   "node_modules/undici/lib/mock/mock-pool.js"(exports, module) {
     "use strict";
-    var { promisify } = __require("node:util");
+    var { promisify: promisify2 } = __require("node:util");
     var Pool = require_pool();
     var { buildMockDispatch } = require_mock_utils();
     var {
@@ -11206,7 +11206,7 @@ var require_mock_pool = __commonJS({
         return new MockInterceptor(opts, this[kDispatches]);
       }
       async [kClose]() {
-        await promisify(this[kOriginalClose])();
+        await promisify2(this[kOriginalClose])();
         this[kConnected] = 0;
         this[kMockAgent][Symbols.kClients].delete(this[kOrigin]);
       }
@@ -14430,7 +14430,7 @@ var require_fetch = __commonJS({
       function dispatch({ body }) {
         const url = requestCurrentURL(request);
         const agent = fetchParams.controller.dispatcher;
-        return new Promise((resolve, reject) => agent.dispatch(
+        return new Promise((resolve2, reject) => agent.dispatch(
           {
             path: url.pathname + url.search,
             origin: url.origin,
@@ -14506,7 +14506,7 @@ var require_fetch = __commonJS({
               }
               this.body = new Readable({ read: resume });
               const onError = this.onError.bind(this);
-              resolve({
+              resolve2({
                 status,
                 statusText,
                 headersList,
@@ -14549,7 +14549,7 @@ var require_fetch = __commonJS({
               for (let i = 0; i < rawHeaders.length; i += 2) {
                 headersList.append(bufferToLowerCasedHeaderName(rawHeaders[i]), rawHeaders[i + 1].toString("latin1"), true);
               }
-              resolve({
+              resolve2({
                 status,
                 statusText: STATUS_CODES[status],
                 headersList,
@@ -18290,8 +18290,8 @@ var require_util8 = __commonJS({
       return true;
     }
     function delay(ms) {
-      return new Promise((resolve) => {
-        setTimeout(resolve, ms).unref();
+      return new Promise((resolve2) => {
+        setTimeout(resolve2, ms).unref();
       });
     }
     module.exports = {
@@ -22100,7 +22100,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve.call(this, root, ref);
+      let _sch = resolve2.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
@@ -22127,7 +22127,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve(root, ref) {
+    function resolve2(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -22987,11 +22987,11 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse2(serialize(uri, options), options);
+        parse3(serialize(uri, options), options);
       }
       return uri;
     }
-    function resolve(baseURI, relativeURI, options) {
+    function resolve2(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -23030,8 +23030,8 @@ var require_fast_uri = __commonJS({
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse2(serialize(base, options), options);
-        relative = parse2(serialize(relative, options), options);
+        base = parse3(serialize(base, options), options);
+        relative = parse3(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -23349,7 +23349,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse2(uri, opts) {
+    function parse3(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -23382,11 +23382,11 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve,
+      resolve: resolve2,
       resolveComponent,
       equal,
       serialize,
-      parse: parse2
+      parse: parse3
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -34425,7 +34425,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse2(src, reviver, options) {
+    function parse3(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -34466,7 +34466,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse2;
+    exports.parse = parse3;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify;
@@ -34687,11 +34687,11 @@ import { EOL as EOL3 } from "os";
 import { constants, promises } from "fs";
 var __awaiter = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve) {
-      resolve(value);
+    return value instanceof P ? value : new P(function(resolve2) {
+      resolve2(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve, reject) {
+  return new (P || (P = Promise))(function(resolve2, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -34707,7 +34707,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -35035,86 +35035,123 @@ function info(message) {
   process.stdout.write(message + os4.EOL);
 }
 
-// src/run.ts
-import { readFile } from "node:fs/promises";
+// src/evidence.ts
+import { dirname } from "node:path";
 
-// src/evaluate.ts
-function evaluate(catalog2, input, environment) {
-  const errors = [];
-  const known = new Map(catalog2.gates.map((g) => [g.id, g]));
-  const entries = /* @__PURE__ */ new Map();
-  for (const entry of input.gates) {
-    if (!known.has(entry.id)) {
-      errors.push({ code: "LP001", gateId: entry.id, message: `Unknown gate "${entry.id}" is not in the catalog.` });
-      continue;
+// src/git.ts
+import { execFile } from "node:child_process";
+import { resolve } from "node:path";
+import { promisify } from "node:util";
+var exec = promisify(execFile);
+var SHA = /^[0-9a-f]{40}$/;
+var GitRepo = class _GitRepo {
+  constructor(cwd) {
+    this.cwd = cwd;
+  }
+  cwd;
+  static async open(folder) {
+    const { stdout } = await exec("git", ["rev-parse", "--show-toplevel"], { cwd: folder });
+    return new _GitRepo(stdout.trim());
+  }
+  /** "owner/name" of the origin remote, if it is a GitHub repository. */
+  async origin() {
+    const url = await this.git("remote", "get-url", "origin").catch(() => "");
+    return repositoryName(url.trim());
+  }
+  /** A file's path from the repository root. */
+  async relative(path) {
+    return (await this.git("ls-files", "--full-name", "--", resolve(path))).trim().split("\n")[0] ?? "";
+  }
+  async hasPath(path) {
+    try {
+      const type = (await this.git("cat-file", "-t", `HEAD:${path}`)).trim();
+      return type === "tree" || Number(await this.git("cat-file", "-s", `HEAD:${path}`)) > 0;
+    } catch {
+      return false;
     }
-    if (entries.has(entry.id)) {
-      errors.push({ code: "LP002", gateId: entry.id, message: `Gate "${entry.id}" is listed more than once.` });
-      continue;
-    }
-    if (entry.status === "n/a" && isBlank(entry.reason)) {
-      errors.push({ code: "LP003", gateId: entry.id, message: `Gate "${entry.id}" is n/a but gives no reason.` });
-    }
-    if (entry.status === "complete" && isBlank(entry.evidence)) {
-      errors.push({ code: "LP004", gateId: entry.id, message: `Gate "${entry.id}" is complete but links no evidence.` });
-    }
-    if (!isBlank(entry.evidence) && !isEvidenceReference(entry.evidence)) {
-      errors.push({
-        code: "LP006",
-        gateId: entry.id,
-        message: `Evidence for gate "${entry.id}" must be an https link or a file path in the repository.`
+  }
+  async readAt(sha, path) {
+    await this.ensureCommit(sha);
+    return this.git("show", `${sha}:${path}`).catch(() => void 0);
+  }
+  async matchesAny(globs, exclude) {
+    return (await this.list(globs, exclude)).length > 0;
+  }
+  async changedSince(sha, globs, exclude) {
+    await this.ensureCommit(sha);
+    const out = await this.git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", sha, "HEAD", "--", ...pathspec(globs, exclude));
+    return out.split("\0").filter(Boolean);
+  }
+  /** Every path at HEAD that matches, found by diffing against the empty tree. */
+  async list(globs, exclude) {
+    const emptyTree = (await this.git("hash-object", "-t", "tree", "/dev/null")).trim();
+    const out = await this.git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", emptyTree, "HEAD", "--", ...pathspec(globs, exclude));
+    return out.split("\0").filter(Boolean);
+  }
+  /** CI checkouts are often shallow, and squashed branches are never in the main history: fetch what is missing. */
+  async ensureCommit(sha) {
+    if (!SHA.test(sha)) throw new Error("GitHub returned an invalid commit id");
+    try {
+      await this.git("cat-file", "-e", `${sha}^{commit}`);
+    } catch {
+      await this.git("fetch", "--quiet", "--no-tags", "--depth=1", "origin", sha).catch(() => {
+        throw new Error(`commit ${sha.slice(0, 7)} is not available to compare against`);
       });
     }
-    entries.set(entry.id, entry);
   }
-  if (!input.environments.includes(environment)) {
-    errors.push({
-      code: "LP005",
-      message: `Environment "${environment}" is not declared in spec.environments (${input.environments.join(", ")}).`
+  async git(...args) {
+    const { stdout } = await exec("git", args, {
+      cwd: this.cwd,
+      maxBuffer: 64 * 1024 * 1024,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" }
     });
+    return stdout;
   }
-  const gates = catalog2.gates.filter((g) => g.requiredFor.includes(environment)).map((g) => toResult(g, entries.get(g.id), input));
-  const blocking = gates.filter((g) => g.outcome === "unsatisfied").map((g) => g.id);
-  return { environment, ready: errors.length === 0 && blocking.length === 0, blocking, errors, gates };
+};
+var pathspec = (globs, exclude) => [
+  ...globs.map((g) => `:(top,glob)${g}`),
+  `:(top,exclude,literal)${exclude}`
+];
+function repositoryName(url) {
+  return /^(?:https:\/\/(?:[^@/]+@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(url)?.[1];
 }
-function toResult(gate, entry, input) {
-  const base = {
-    id: gate.id,
-    title: gate.title,
-    category: gate.category,
-    status: entry?.status ?? "not-started",
-    outcome: "unsatisfied"
-  };
-  if (entry?.owner) base.owner = entry.owner;
-  if (entry?.evidence) base.evidence = entry.evidence;
-  if (entry?.reason) base.reason = entry.reason;
-  if (!applies(gate, input)) {
-    return { ...base, outcome: "not-applicable", reason: base.reason ?? describeCondition(gate) };
+
+// src/github.ts
+var MAX_PAGES = 10;
+var GitHubClient = class {
+  constructor(token, baseUrl = "https://api.github.com", fetchImpl = fetch) {
+    this.token = token;
+    this.baseUrl = baseUrl;
+    this.fetchImpl = fetchImpl;
   }
-  return { ...base, outcome: isSatisfied(entry) ? "satisfied" : "unsatisfied" };
-}
-function applies(gate, input) {
-  const when = gate.appliesWhen;
-  if (!when) return true;
-  return when.exposure === void 0 || when.exposure === input.exposure;
-}
-function isSatisfied(entry) {
-  if (!entry) return false;
-  if (entry.status === "complete") return isEvidenceReference(entry.evidence);
-  if (entry.status === "n/a") return !isBlank(entry.reason);
-  return false;
-}
-function describeCondition(gate) {
-  return gate.appliesWhen?.exposure ? `Applies only to ${gate.appliesWhen.exposure} apps.` : "Not applicable.";
-}
-var HTTPS_LINK = /^https:\/\/[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?([/?#][!-~]*)?$/;
-var REPO_PATH = /^(?!.*\.\.)[A-Za-z0-9._][A-Za-z0-9._/-]*$/;
-function isEvidenceReference(value) {
-  return value !== void 0 && (HTTPS_LINK.test(value) || REPO_PATH.test(value));
-}
-function isBlank(value) {
-  return value === void 0 || value.trim() === "";
-}
+  token;
+  baseUrl;
+  fetchImpl;
+  run = (repo, id) => this.get(`/repos/${repo}/actions/runs/${id}`);
+  /** Most recent first. */
+  workflowRuns = async (repo, workflow) => (await this.get(`/repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=50`)).workflow_runs;
+  jobs = (repo, runId) => this.all(`/repos/${repo}/actions/runs/${runId}/jobs?filter=latest`, (b) => b.jobs);
+  pull = (repo, number) => this.get(`/repos/${repo}/pulls/${number}`);
+  reviews = (repo, number) => this.all(`/repos/${repo}/pulls/${number}/reviews?`, (b) => b);
+  pullCommits = (repo, number) => this.all(`/repos/${repo}/pulls/${number}/commits?`, (b) => b);
+  async all(path, items) {
+    const result = [];
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const batch = items(await this.get(`${path}${path.endsWith("?") ? "" : "&"}per_page=100&page=${page}`));
+      result.push(...batch);
+      if (batch.length < 100) return result;
+    }
+    throw new Error("GitHub returned more results than LaunchPad can check");
+  }
+  async get(path) {
+    const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+    const res = await this.fetchImpl(`${this.baseUrl}${path}`, { headers, signal: AbortSignal.timeout(15e3) });
+    if (res.ok) return await res.json();
+    if (res.status === 404) throw new Error("GitHub could not find it (or the token may not read it)");
+    throw new Error(`GitHub answered ${res.status}`);
+  }
+};
 
 // src/manifest.ts
 var import__ = __toESM(require__(), 1);
@@ -35184,7 +35221,23 @@ var launchpad_schema_default = {
           uniqueItems: true,
           items: { enum: ["testing", "production"] }
         },
-        exposure: { enum: ["internal", "public"] }
+        exposure: { enum: ["internal", "public"] },
+        areas: {
+          type: "object",
+          additionalProperties: false,
+          description: "Files behind each kind of risk, as glob patterns from the repository root. A change here reopens the gates that depend on that area. An area that is not listed covers the whole repository.",
+          properties: {
+            code: { $ref: "#/$defs/globs" },
+            security: { $ref: "#/$defs/globs" },
+            infrastructure: { $ref: "#/$defs/globs" }
+          }
+        },
+        approvers: {
+          type: "array",
+          uniqueItems: true,
+          items: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$" },
+          description: "GitHub logins allowed to sign off human gates. Nobody can approve a pull request they contributed to."
+        }
       }
     },
     gates: {
@@ -35197,18 +35250,22 @@ var launchpad_schema_default = {
           id: { type: "string", pattern: "^[a-z][a-z0-9-]*$" },
           status: { enum: ["not-started", "in-progress", "blocked", "complete", "n/a"] },
           owner: { type: "string" },
-          evidence: { type: "string", description: "Link to proof: pipeline run, report, ticket, dashboard." },
+          evidence: { type: "string", description: "Proof: a GitHub Actions run or workflow link, an approved pull request, a file path in the repository, or another https link, depending on the gate." },
+          job: { type: "string", minLength: 1, maxLength: 200, description: "Name of the job that must have passed, when evidence is a GitHub Actions link." },
           reason: { type: "string", description: "Required when status is n/a." },
           notes: { type: "string" }
         }
       }
     }
+  },
+  $defs: {
+    globs: { type: "array", minItems: 1, items: { type: "string", pattern: "^[A-Za-z0-9._*][A-Za-z0-9._*/-]*$" } }
   }
 };
 
 // ../../spec/gate-catalog.json
 var gate_catalog_default = {
-  $comment: "LaunchPad gate catalog v1. The single source of truth for which gates exist, which category they belong to, which environments require them, and when they apply. Consumed by the gate-check Action and the Readiness API.",
+  $comment: "LaunchPad gate catalog v1. The single source of truth for which gates exist, which category they belong to, which environments require them, when they apply, what kind of proof they need, and which areas of the code reopen them. Consumed by the gate-check Action and the Readiness API.",
   version: 1,
   categories: [
     { id: "ownership", title: "Ownership" },
@@ -35221,29 +35278,29 @@ var gate_catalog_default = {
     { id: "post-release", title: "Post-release" }
   ],
   gates: [
-    { id: "app-scope", category: "ownership", title: "Scope and ownership recorded", requiredFor: ["testing", "production"] },
-    { id: "repo-access", category: "ownership", title: "Repository protections and CODEOWNERS", requiredFor: ["testing", "production"] },
-    { id: "architecture", category: "ownership", title: "Architecture diagram reviewed", requiredFor: ["production"] },
-    { id: "dependencies", category: "infrastructure", title: "Dependencies inventoried and reachable", requiredFor: ["testing", "production"] },
-    { id: "data-store", category: "infrastructure", title: "Database, backup and retention agreed", requiredFor: ["production"] },
-    { id: "environments", category: "infrastructure", title: "Environments provisioned and isolated", requiredFor: ["testing", "production"] },
-    { id: "identity", category: "infrastructure", title: "Workload identity with least privilege", requiredFor: ["testing", "production"] },
-    { id: "secrets-config", category: "infrastructure", title: "Secrets and configuration externalized", requiredFor: ["testing", "production"] },
-    { id: "container", category: "build", title: "Reproducible, hardened container", requiredFor: ["testing", "production"] },
-    { id: "pipeline", category: "build", title: "Reusable pipeline and deployment config", requiredFor: ["testing", "production"] },
-    { id: "preflight", category: "build", title: "Deployment preflight passes", requiredFor: ["testing", "production"] },
-    { id: "static-analysis", category: "security", title: "Static analysis and image scan clear", requiredFor: ["testing", "production"] },
-    { id: "exposure-review", category: "security", title: "External exposure approved", requiredFor: ["production"], appliesWhen: { exposure: "public" } },
-    { id: "pen-test", category: "security", title: "Penetration test complete", requiredFor: ["production"], appliesWhen: { exposure: "public" } },
-    { id: "telemetry", category: "observability", title: "Logs, metrics and traces correlated", requiredFor: ["production"] },
-    { id: "alerting", category: "observability", title: "Dashboards, monitors and alert routing", requiredFor: ["production"] },
-    { id: "catalog-entry", category: "observability", title: "Service catalog entry validated", requiredFor: ["production"] },
-    { id: "functional", category: "testing", title: "Functional and acceptance tests pass", requiredFor: ["production"] },
-    { id: "load", category: "testing", title: "Load test meets agreed targets", requiredFor: ["production"] },
-    { id: "stress", category: "testing", title: "Stress limits documented", requiredFor: ["production"] },
-    { id: "runbook", category: "release", title: "Runbook and support handoff", requiredFor: ["production"] },
-    { id: "release-approval", category: "release", title: "Release approved with rollback plan", requiredFor: ["production"] },
-    { id: "post-release", category: "post-release", title: "Observation window passed", requiredFor: [] }
+    { id: "app-scope", category: "ownership", title: "Scope and ownership recorded", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "repo-access", category: "ownership", title: "Repository protections and CODEOWNERS", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "architecture", category: "ownership", title: "Architecture diagram reviewed", requiredFor: ["production"], proof: "approval", reopensOn: ["infrastructure"] },
+    { id: "dependencies", category: "infrastructure", title: "Dependencies inventoried and reachable", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "data-store", category: "infrastructure", title: "Database, backup and retention agreed", requiredFor: ["production"], proof: "document" },
+    { id: "environments", category: "infrastructure", title: "Environments provisioned and isolated", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
+    { id: "identity", category: "infrastructure", title: "Workload identity with least privilege", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "secrets-config", category: "infrastructure", title: "Secrets and configuration externalized", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "container", category: "build", title: "Reproducible, hardened container", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
+    { id: "pipeline", category: "build", title: "Reusable pipeline and deployment config", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "preflight", category: "build", title: "Deployment preflight passes", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
+    { id: "static-analysis", category: "security", title: "Static analysis and image scan clear", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
+    { id: "exposure-review", category: "security", title: "External exposure approved", requiredFor: ["production"], proof: "approval", reopensOn: ["security", "infrastructure"], appliesWhen: { exposure: "public" } },
+    { id: "pen-test", category: "security", title: "Penetration test complete", requiredFor: ["production"], proof: "approval", reopensOn: ["security"], appliesWhen: { exposure: "public" } },
+    { id: "telemetry", category: "observability", title: "Logs, metrics and traces correlated", requiredFor: ["production"], proof: "document" },
+    { id: "alerting", category: "observability", title: "Dashboards, monitors and alert routing", requiredFor: ["production"], proof: "document" },
+    { id: "catalog-entry", category: "observability", title: "Service catalog entry validated", requiredFor: ["production"], proof: "document" },
+    { id: "functional", category: "testing", title: "Functional and acceptance tests pass", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "load", category: "testing", title: "Load test meets agreed targets", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "stress", category: "testing", title: "Stress limits documented", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "runbook", category: "release", title: "Runbook and support handoff", requiredFor: ["production"], proof: "document" },
+    { id: "release-approval", category: "release", title: "Release approved with rollback plan", requiredFor: ["production"], proof: "approval", reopensOn: ["code", "security", "infrastructure"] },
+    { id: "post-release", category: "post-release", title: "Observation window passed", requiredFor: [], proof: "document" }
   ]
 };
 
@@ -35274,11 +35331,280 @@ function parseManifest(text, source = "launchpad.yaml") {
   return data;
 }
 
+// src/verify.ts
+var import_yaml2 = __toESM(require_dist2(), 1);
+
+// src/evaluate.ts
+function evaluate(catalog2, input, environment) {
+  const errors = [];
+  const known = new Map(catalog2.gates.map((g) => [g.id, g]));
+  const entries = /* @__PURE__ */ new Map();
+  const checks = new Map((input.checks ?? []).map((c) => [c.gateId, c]));
+  for (const entry of input.gates) {
+    if (!known.has(entry.id)) {
+      errors.push({ code: "LP001", gateId: entry.id, message: `Unknown gate "${entry.id}" is not in the catalog.` });
+      continue;
+    }
+    if (entries.has(entry.id)) {
+      errors.push({ code: "LP002", gateId: entry.id, message: `Gate "${entry.id}" is listed more than once.` });
+      continue;
+    }
+    if (entry.status === "n/a" && isBlank(entry.reason)) {
+      errors.push({ code: "LP003", gateId: entry.id, message: `Gate "${entry.id}" is n/a but gives no reason.` });
+    }
+    if (entry.status === "complete" && isBlank(entry.evidence)) {
+      errors.push({ code: "LP004", gateId: entry.id, message: `Gate "${entry.id}" is complete but links no evidence.` });
+    }
+    if (!isBlank(entry.evidence) && !isEvidenceReference(entry.evidence)) {
+      errors.push({
+        code: "LP006",
+        gateId: entry.id,
+        message: `Evidence for gate "${entry.id}" must be an https link or a file path in the repository.`
+      });
+    }
+    entries.set(entry.id, entry);
+  }
+  if (!input.environments.includes(environment)) {
+    errors.push({
+      code: "LP005",
+      message: `Environment "${environment}" is not declared in spec.environments (${input.environments.join(", ")}).`
+    });
+  }
+  const gates = catalog2.gates.filter((g) => g.requiredFor.includes(environment)).map((g) => toResult(g, entries.get(g.id), input, checks.get(g.id)));
+  const blocking = gates.filter((g) => g.outcome === "unsatisfied").map((g) => g.id);
+  return { environment, ready: errors.length === 0 && blocking.length === 0, blocking, errors, gates };
+}
+function toResult(gate, entry, input, check) {
+  const base = {
+    id: gate.id,
+    title: gate.title,
+    category: gate.category,
+    status: entry?.status ?? "not-started",
+    outcome: "unsatisfied",
+    proof: gate.proof
+  };
+  if (entry?.owner) base.owner = entry.owner;
+  if (entry?.evidence) base.evidence = entry.evidence;
+  if (entry?.reason) base.reason = entry.reason;
+  if (!applies(gate, input)) {
+    return { ...base, outcome: "not-applicable", reason: base.reason ?? describeCondition(gate) };
+  }
+  if (needsCheck(gate, entry)) {
+    base.check = check ? { state: check.state, detail: check.detail } : UNCHECKED;
+  }
+  return { ...base, outcome: isSatisfied(gate, entry, base.check?.state) ? "satisfied" : "unsatisfied" };
+}
+function applies(gate, input) {
+  const when = gate.appliesWhen;
+  if (!when) return true;
+  return when.exposure === void 0 || when.exposure === input.exposure;
+}
+var UNCHECKED = { state: "unchecked", detail: "The pipeline has not checked this evidence yet." };
+function needsCheck(gate, entry) {
+  if (entry?.status === "complete") return true;
+  return entry?.status === "n/a" && gate.proof !== "document";
+}
+function isSatisfied(gate, entry, state) {
+  if (!entry) return false;
+  if (entry.status === "n/a") {
+    return !isBlank(entry.reason) && (gate.proof === "document" || isEvidenceReference(entry.evidence) && state === "verified");
+  }
+  if (entry.status !== "complete" || !isEvidenceReference(entry.evidence)) return false;
+  return state === "verified" || state === "linked" && gate.proof === "document";
+}
+function describeCondition(gate) {
+  return gate.appliesWhen?.exposure ? `Applies only to ${gate.appliesWhen.exposure} apps.` : "Not applicable.";
+}
+var HTTPS_LINK = /^https:\/\/[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?([/?#][!-~]*)?$/;
+var REPO_PATH = /^(?!.*\.\.)[A-Za-z0-9._][A-Za-z0-9._/-]*$/;
+function isEvidenceReference(value) {
+  return value !== void 0 && (HTTPS_LINK.test(value) || REPO_PATH.test(value));
+}
+function isBlank(value) {
+  return value === void 0 || value.trim() === "";
+}
+
+// src/verify.ts
+var TRUSTED_EVENTS = /* @__PURE__ */ new Set(["push", "schedule", "workflow_dispatch", "merge_group"]);
+var EVERYTHING = ["**"];
+var WORKFLOWS = ".github/workflows/**";
+var verified = (detail) => ({ state: "verified", detail });
+var failed = (detail) => ({ state: "failed", detail });
+async function verifyEvidence(ctx) {
+  const gates = new Map(ctx.catalog.gates.map((g) => [g.id, g]));
+  const checks = [];
+  for (const entry of ctx.manifest.gates) {
+    const gate = gates.get(entry.id);
+    if (!gate || !needsCheck(gate, entry) || checks.some((c) => c.gateId === entry.id)) continue;
+    let outcome;
+    try {
+      outcome = await verifyGate(ctx, gate, entry);
+    } catch (err) {
+      outcome = { state: "unchecked", detail: `Could not check: ${err.message}.` };
+    }
+    checks.push({ gateId: entry.id, state: outcome.state, detail: outcome.detail.slice(0, 1e3) });
+  }
+  return checks;
+}
+async function verifyGate(ctx, gate, entry) {
+  if (entry.status === "n/a") {
+    if (!entry.evidence) return failed("Skipping this gate needs sign-off: link a pull request approved by a listed approver.");
+    return verifyApproval(ctx, gate, entry.evidence);
+  }
+  if (!entry.evidence || !isEvidenceReference(entry.evidence)) return failed("No usable evidence.");
+  switch (gate.proof) {
+    case "automated":
+      return verifyRun(ctx, gate, entry.evidence, entry.job);
+    case "approval":
+      return verifyApproval(ctx, gate, entry.evidence);
+    case "document":
+      return verifyDocument(ctx, entry.evidence);
+  }
+}
+async function verifyDocument(ctx, evidence) {
+  if (!evidence.startsWith("https://")) {
+    return await ctx.repo.hasPath(evidence) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
+  }
+  const link = githubPath(evidence, ctx.repository);
+  const file = link && /^blob\/[^/]+\/(.+)$/.exec(link)?.[1];
+  if (file) return verifyDocument(ctx, decodeURIComponent(file));
+  return { state: "linked", detail: `Link to ${new URL(evidence).hostname}. LaunchPad cannot check what is behind it.` };
+}
+async function verifyRun(ctx, gate, evidence, job) {
+  const link = githubPath(evidence, ctx.repository);
+  const runId = link && /^actions\/runs\/(\d+)(?:\/|$)/.exec(link)?.[1];
+  const workflow = link && /^actions\/workflows\/([\w.-]+\.ya?ml)$/.exec(link)?.[1];
+  if (runId) {
+    const run2 = await ctx.github.run(ctx.repository, Number(runId));
+    if (!isTrusted(ctx, run2)) return failed("That run was not started from this repository by a push, schedule or manual trigger.");
+    const stale = await reopened(ctx, gate, run2.head_sha, [WORKFLOWS]);
+    return stale ?? await runResult(ctx, run2, job) ?? failed("That run has not finished.");
+  }
+  if (workflow) {
+    let latestStale;
+    for (const run2 of await ctx.github.workflowRuns(ctx.repository, workflow)) {
+      if (!isTrusted(ctx, run2)) continue;
+      const stale = await reopened(ctx, gate, run2.head_sha, [WORKFLOWS]);
+      if (stale) {
+        latestStale ??= stale;
+        continue;
+      }
+      const result = await runResult(ctx, run2, job);
+      if (result) return result;
+    }
+    return latestStale ?? failed(`${workflow} has no finished run for this code.`);
+  }
+  return failed(`This gate needs a GitHub Actions run or workflow link from ${ctx.repository}.`);
+}
+var isTrusted = (ctx, run2) => TRUSTED_EVENTS.has(run2.event) && sameRepo(run2.head_repository?.full_name, ctx.repository);
+async function runResult(ctx, run2, jobName) {
+  const at = `at ${run2.head_sha.slice(0, 7)}`;
+  const label = run2.name ?? run2.path;
+  if (!jobName) {
+    if (run2.status !== "completed") return void 0;
+    return run2.conclusion === "success" ? verified(`${label} passed ${at}.`) : failed(`${label} finished as "${run2.conclusion}" ${at}.`);
+  }
+  const jobs = (await ctx.github.jobs(ctx.repository, run2.id)).filter((j) => j.name === jobName);
+  if (jobs.length === 0) {
+    return run2.status === "completed" ? failed(`${label} has no job named "${jobName}" ${at}.`) : void 0;
+  }
+  if (jobs.some((j) => j.status !== "completed")) return void 0;
+  const bad = jobs.find((j) => j.conclusion !== "success");
+  return bad ? failed(`${label} \xB7 ${jobName} finished as "${bad.conclusion}" ${at}.`) : verified(`${label} \xB7 ${jobName} passed ${at}.`);
+}
+async function verifyApproval(ctx, gate, evidence) {
+  const link = githubPath(evidence, ctx.repository);
+  const number = Number(link && /^pull\/(\d+)(?:\/|$)/.exec(link)?.[1]);
+  if (!number) return failed(`This gate needs a person's sign-off: link an approved pull request in ${ctx.repository}.`);
+  const approvers = new Set((ctx.manifest.spec.approvers ?? []).map((a) => a.toLowerCase()));
+  if (approvers.size === 0) return failed("No approvers are listed in spec.approvers.");
+  const pr = await ctx.github.pull(ctx.repository, number);
+  if (!pr.merged) return failed(`Pull request #${number} is not merged.`);
+  const commits = await ctx.github.pullCommits(ctx.repository, number);
+  if (commits.length < pr.commits) return failed(`Pull request #${number} is too large to check who wrote it.`);
+  const contributors = /* @__PURE__ */ new Set();
+  if (pr.user) contributors.add(pr.user.login.toLowerCase());
+  for (const c of commits) {
+    if (!c.author) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} is not linked to a GitHub account, so its author is unknown.`);
+    contributors.add(c.author.login.toLowerCase());
+    if (c.committer) contributors.add(c.committer.login.toLowerCase());
+  }
+  const decisions = /* @__PURE__ */ new Map();
+  for (const r of await ctx.github.reviews(ctx.repository, number)) {
+    if (!r.user || r.user.type === "Bot" || !["APPROVED", "CHANGES_REQUESTED", "DISMISSED"].includes(r.state)) continue;
+    decisions.set(r.user.login.toLowerCase(), { login: r.user.login, state: r.state, commit: r.commit_id });
+  }
+  const listed = [...decisions].filter(([id]) => approvers.has(id));
+  const objection = listed.find(([, d]) => d.state === "CHANGES_REQUESTED");
+  if (objection) return failed(`${objection[1].login} requested changes on #${number}.`);
+  const approved = listed.filter(([, d]) => d.state === "APPROVED");
+  if (approved.length === 0) return failed(`No listed approver has approved #${number}.`);
+  const independent = approved.filter(([id]) => !contributors.has(id));
+  if (independent.length === 0) return failed(`#${number} was only approved by someone who contributed to it.`);
+  const current = independent.find(([, d]) => d.commit === pr.head.sha);
+  if (!current) return failed(`#${number} changed after it was approved.`);
+  const by = current[1].login;
+  return await reopened(ctx, gate, pr.head.sha, []) ?? verified(`Approved by ${by} in #${number}, at ${pr.head.sha.slice(0, 7)}.`);
+}
+async function reopened(ctx, gate, sha, alsoWatch) {
+  const at = sha.slice(0, 7);
+  const globs = [...alsoWatch];
+  for (const area of gate.reopensOn ?? []) {
+    const areaGlobs = ctx.manifest.spec.areas?.[area] ?? EVERYTHING;
+    for (const glob of areaGlobs) {
+      if (!await ctx.repo.matchesAny([glob], ctx.manifestPath)) return failed(`spec.areas.${area}: "${glob}" matches no files.`);
+    }
+    globs.push(...areaGlobs);
+  }
+  const changed = await ctx.repo.changedSince(sha, globs, ctx.manifestPath);
+  if (changed.length > 0) {
+    const more = changed.length > 1 ? ` and ${changed.length - 1} more` : "";
+    return { state: "reopened", detail: `${changed[0]}${more} changed since this was proven at ${at}.` };
+  }
+  const before = await ctx.repo.readAt(sha, ctx.manifestPath);
+  if (before === void 0) return { state: "reopened", detail: `${ctx.manifestPath} did not exist when this was proven at ${at}.` };
+  if (contract((0, import_yaml2.parse)(before)) !== contract(ctx.manifest)) {
+    return { state: "reopened", detail: `The app's spec in ${ctx.manifestPath} changed since this was proven at ${at}.` };
+  }
+  return void 0;
+}
+var contract = (m) => JSON.stringify(sortKeys({ spec: m?.spec, repository: m?.metadata?.repository }));
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, sortKeys(v)]));
+}
+function githubPath(link, repository) {
+  if (!link.startsWith("https://")) return void 0;
+  const url = new URL(link);
+  const [owner, name, ...rest] = url.pathname.slice(1).split("/");
+  if (url.hostname !== "github.com" || !sameRepo(`${owner}/${name}`, repository)) return void 0;
+  return rest.join("/");
+}
+var sameRepo = (a, b) => a?.toLowerCase() === b.toLowerCase();
+
+// src/evidence.ts
+async function verifyFromCheckout(manifest, manifestPath, env, token) {
+  const repo = await GitRepo.open(dirname(manifestPath));
+  const repository = env.GITHUB_REPOSITORY || await repo.origin();
+  if (!repository) throw new Error("this folder has no GitHub origin");
+  const declared = new URL(manifest.metadata.repository);
+  if (declared.hostname !== "github.com" || declared.pathname.replace(/^\/|\/$/g, "").toLowerCase() !== repository.toLowerCase()) {
+    throw new Error(`metadata.repository does not match ${repository}`);
+  }
+  const path = await repo.relative(manifestPath);
+  if (!path) throw new Error(`${manifestPath} is not tracked by Git`);
+  return verifyEvidence({ catalog, manifest, manifestPath: path, repository, repo, github: new GitHubClient(token, env.GITHUB_API_URL || void 0) });
+}
+
+// src/run.ts
+import { readFile } from "node:fs/promises";
+
 // src/publish.ts
 async function publishManifest(opts) {
   const doFetch = opts.fetchImpl ?? fetch;
   const url = `${opts.apiUrl.replace(/\/+$/, "")}/api/v1/apps/${encodeURIComponent(opts.manifest.metadata.name)}/manifest`;
-  const body = { manifest: opts.manifest };
+  const body = { manifest: opts.manifest, checks: opts.checks };
   if (opts.commitSha) body.commitSha = opts.commitSha;
   if (opts.runUrl) body.runUrl = opts.runUrl;
   const res = await doFetch(url, {
@@ -35314,10 +35640,11 @@ function renderMarkdown(manifest, result, catalog2) {
     const gates = result.gates.filter((g) => g.category === category.id);
     if (gates.length === 0) continue;
     lines.push(`### ${category.title}`);
-    lines.push("| | Gate | Status | Owner | Evidence / reason |");
+    lines.push("| | Gate | Status | Owner | Evidence and what was checked |");
     lines.push("|---|---|---|---|---|");
     for (const g of gates) {
-      const proof = g.evidence ? `[link](${safeUrl(g.evidence)})` : esc(g.reason ?? "");
+      const link = g.evidence && safeUrl(g.evidence) !== "#" ? `[link](${safeUrl(g.evidence)})` : esc(g.evidence ?? "");
+      const proof = [link, esc(g.reason ?? ""), esc(g.check?.detail ?? "")].filter(Boolean).join(" \xB7 ");
       lines.push(`| ${ICON[g.outcome]} | ${esc(g.title)} | ${g.status} | ${esc(g.owner ?? "")} | ${proof} |`);
     }
     lines.push("");
@@ -35358,9 +35685,15 @@ async function run(inputs, ports) {
     ports.fail(`Could not read ${inputs.manifestPath}: ${err.message}`);
     return void 0;
   }
+  let checks = [];
+  try {
+    checks = await ports.verify?.(manifest, inputs.manifestPath) ?? [];
+  } catch (err) {
+    ports.warn(`Evidence could not be checked: ${err.message}`);
+  }
   const result = evaluate(
     catalog,
-    { environments: manifest.spec.environments, exposure: manifest.spec.exposure, gates: manifest.gates },
+    { environments: manifest.spec.environments, exposure: manifest.spec.exposure, gates: manifest.gates, checks },
     environment
   );
   ports.setOutput("ready", String(result.ready));
@@ -35369,7 +35702,7 @@ async function run(inputs, ports) {
   if (inputs.apiUrl && inputs.apiKey) {
     try {
       const publish = ports.publish ?? publishManifest;
-      const opts = { apiUrl: inputs.apiUrl, apiKey: inputs.apiKey, manifest };
+      const opts = { apiUrl: inputs.apiUrl, apiKey: inputs.apiKey, manifest, checks };
       if (inputs.commitSha) opts.commitSha = inputs.commitSha;
       if (inputs.runUrl) opts.runUrl = inputs.runUrl;
       await publish(opts);
@@ -35383,7 +35716,8 @@ async function run(inputs, ports) {
   } else {
     const reasons = [
       ...result.errors.map((e) => `${e.code}: ${e.message}`),
-      ...result.blocking.length ? [`Blocking gates: ${result.blocking.join(", ")}`] : []
+      ...result.blocking.length ? [`Blocking gates: ${result.blocking.join(", ")}`] : [],
+      ...result.gates.filter((g) => g.outcome === "unsatisfied" && g.check).map((g) => `  ${g.id} (${g.check?.state}): ${g.check?.detail}`)
     ];
     const message = `${manifest.metadata.name} is NOT ready for ${environment}.
 ${reasons.join("\n")}`;
@@ -35417,6 +35751,7 @@ async function main() {
     warn: (m) => warning(m),
     fail: (m) => setFailed(m),
     setOutput: (n, v) => setOutput(n, v),
+    verify: (manifest, path) => verifyFromCheckout(manifest, path, process.env, optional("github-token")),
     writeSummary: async (md) => {
       await summary.addRaw(md, true).write();
     }

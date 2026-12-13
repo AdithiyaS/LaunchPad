@@ -40,6 +40,10 @@ public class ApplicationRecord {
     @Column(name = "manifest_json", nullable = false, columnDefinition = "text")
     private String manifestJson;
 
+    /** Evidence checks made by the pipeline for this manifest, serialized JSON. */
+    @Column(name = "checks_json", nullable = false, columnDefinition = "text")
+    private String checksJson;
+
     @Column(name = "commit_sha", length = 64)
     private String commitSha;
 
@@ -63,13 +67,14 @@ public class ApplicationRecord {
         this.updatedAt = now;
     }
 
-    void apply(Manifest manifest, String manifestJson, String commitSha, String runUrl, Instant now) {
+    void apply(Manifest manifest, String manifestJson, String checksJson, String commitSha, String runUrl, Instant now) {
         this.owner = manifest.metadata().owner();
         this.supportOwner = manifest.metadata().supportOwner();
         this.repository = manifest.metadata().repository();
         this.dataClassification = manifest.metadata().dataClassification();
         this.exposure = manifest.spec().exposure().value();
         this.manifestJson = manifestJson;
+        this.checksJson = checksJson;
         this.commitSha = commitSha;
         this.runUrl = runUrl;
         this.updatedAt = now;
@@ -83,6 +88,7 @@ public class ApplicationRecord {
     public String getDataClassification() { return dataClassification; }
     public String getExposure() { return exposure; }
     public String getManifestJson() { return manifestJson; }
+    public String getChecksJson() { return checksJson; }
     public String getCommitSha() { return commitSha; }
     public String getRunUrl() { return runUrl; }
     public Instant getCreatedAt() { return createdAt; }

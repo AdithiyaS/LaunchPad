@@ -3,6 +3,7 @@ package dev.launchpad.readiness.catalog;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.databind.ObjectMapper;
 import dev.launchpad.readiness.evaluation.Environment;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Proof;
 import dev.launchpad.readiness.evaluation.Exposure;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,7 +30,7 @@ public record GateCatalog(int version, List<Category> categories, List<CatalogGa
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CatalogGate(
-            String id, String category, String title, List<Environment> requiredFor, AppliesWhen appliesWhen) {
+            String id, String category, String title, List<Environment> requiredFor, Proof proof, AppliesWhen appliesWhen) {
 
         public boolean requiredFor(Environment environment) {
             return requiredFor != null && requiredFor.contains(environment);
@@ -73,6 +74,9 @@ public record GateCatalog(int version, List<Category> categories, List<CatalogGa
             }
             if (!categoryIds.contains(gate.category())) {
                 throw new IllegalStateException("Gate " + gate.id() + " references unknown category " + gate.category());
+            }
+            if (gate.proof() == null) {
+                throw new IllegalStateException("Gate " + gate.id() + " does not say what proof it needs");
             }
         }
     }

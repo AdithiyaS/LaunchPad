@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import dev.launchpad.readiness.catalog.GateCatalog.CatalogGate;
 import dev.launchpad.readiness.catalog.GateCatalog.Category;
 import dev.launchpad.readiness.evaluation.Environment;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Proof;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -33,15 +34,23 @@ class GateCatalogTest {
     @Test
     void rejectsDuplicateGateIds() {
         List<Category> categories = List.of(new Category("c", "C"));
-        CatalogGate gate = new CatalogGate("a", "c", "A", List.of(), null);
+        CatalogGate gate = new CatalogGate("a", "c", "A", List.of(), Proof.DOCUMENT, null);
 
         assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, categories, List.of(gate, gate)))
                 .withMessageContaining("Duplicate");
     }
 
     @Test
+    void rejectsGatesThatDoNotSayWhatProofTheyNeed() {
+        CatalogGate gate = new CatalogGate("a", "c", "A", List.of(), null, null);
+
+        assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, List.of(new Category("c", "C")), List.of(gate)))
+                .withMessageContaining("proof");
+    }
+
+    @Test
     void rejectsGatesInUnknownCategories() {
-        CatalogGate gate = new CatalogGate("a", "missing", "A", List.of(), null);
+        CatalogGate gate = new CatalogGate("a", "missing", "A", List.of(), Proof.DOCUMENT, null);
 
         assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, List.of(), List.of(gate)))
                 .withMessageContaining("unknown category");

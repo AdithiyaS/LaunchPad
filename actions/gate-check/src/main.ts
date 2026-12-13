@@ -1,4 +1,5 @@
 import * as core from '@actions/core';
+import { verifyFromCheckout } from './evidence.js';
 import { fsReadText, run } from './run.js';
 
 const optional = (name: string): string | undefined => core.getInput(name) || undefined;
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
     warn: (m) => core.warning(m),
     fail: (m) => core.setFailed(m),
     setOutput: (n, v) => core.setOutput(n, v),
+    verify: (manifest, path) => verifyFromCheckout(manifest, path, process.env, optional('github-token')),
     writeSummary: async (md) => {
       await core.summary.addRaw(md, true).write();
     },
