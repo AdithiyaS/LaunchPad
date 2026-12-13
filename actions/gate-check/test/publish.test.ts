@@ -8,7 +8,7 @@ const manifest = parseManifest(readFileSync(new URL('./fixtures/valid.yaml', imp
 describe('publishManifest', () => {
   it('PUTs the manifest with the API key header', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
-    await publishManifest({ apiUrl: 'https://api.example.com/', apiKey: 'secret', manifest, commitSha: 'abc', fetchImpl });
+    await publishManifest({ apiUrl: 'https://api.example.com/', apiKey: 'secret', manifest, checks: [], commitSha: 'abc', fetchImpl });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://api.example.com/api/v1/apps/sample-app/manifest');
     expect(init.method).toBe('PUT');
@@ -18,6 +18,6 @@ describe('publishManifest', () => {
 
   it('throws on a non-2xx response', async () => {
     const fetchImpl = vi.fn(async () => new Response('nope', { status: 401 }));
-    await expect(publishManifest({ apiUrl: 'https://api', apiKey: 'bad', manifest, fetchImpl })).rejects.toThrow(/401/);
+    await expect(publishManifest({ apiUrl: 'https://api', apiKey: 'bad', manifest, checks: [], fetchImpl })).rejects.toThrow(/401/);
   });
 });

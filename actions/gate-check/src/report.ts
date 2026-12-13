@@ -25,10 +25,11 @@ export function renderMarkdown(manifest: Manifest, result: EvaluationResult, cat
     const gates = result.gates.filter((g) => g.category === category.id);
     if (gates.length === 0) continue;
     lines.push(`### ${category.title}`);
-    lines.push('| | Gate | Status | Owner | Evidence / reason |');
+    lines.push('| | Gate | Status | Owner | Evidence and what was checked |');
     lines.push('|---|---|---|---|---|');
     for (const g of gates) {
-      const proof = g.evidence ? `[link](${safeUrl(g.evidence)})` : esc(g.reason ?? '');
+      const link = g.evidence && safeUrl(g.evidence) !== '#' ? `[link](${safeUrl(g.evidence)})` : esc(g.evidence ?? '');
+      const proof = [link, esc(g.reason ?? ''), esc(g.check?.detail ?? '')].filter(Boolean).join(' · ');
       lines.push(`| ${ICON[g.outcome]} | ${esc(g.title)} | ${g.status} | ${esc(g.owner ?? '')} | ${proof} |`);
     }
     lines.push('');

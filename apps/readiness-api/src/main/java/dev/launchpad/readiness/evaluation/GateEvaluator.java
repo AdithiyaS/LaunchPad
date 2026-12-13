@@ -2,6 +2,9 @@ package dev.launchpad.readiness.evaluation;
 
 import dev.launchpad.readiness.catalog.GateCatalog;
 import dev.launchpad.readiness.catalog.GateCatalog.CatalogGate;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Check;
+import dev.launchpad.readiness.evaluation.EvaluationModels.CheckResult;
+import dev.launchpad.readiness.evaluation.EvaluationModels.CheckState;
 import dev.launchpad.readiness.evaluation.EvaluationModels.ErrorCode;
 import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationError;
 import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationInput;
@@ -9,11 +12,14 @@ import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationResult;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateEntry;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateOutcome;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateResult;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Proof;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Decides whether an application may be deployed to an environment.
@@ -21,6 +27,13 @@ import java.util.Objects;
  * which the TypeScript gate-check Action must also pass, so both implementations always agree.
  */
 public final class GateEvaluator {
+
+    private static final Pattern HTTPS_LINK =
+            Pattern.compile("https://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?([/?#][!-~]*)?");
+    private static final Pattern REPO_PATH = Pattern.compile("(?!.*\\.\\.)[A-Za-z0-9._][A-Za-z0-9._/-]*");
+
+    private static final CheckResult UNCHECKED =
+            new CheckResult(CheckState.UNCHECKED, "The pipeline has not checked this evidence yet.");
 
     private final GateCatalog catalog;
 
@@ -31,6 +44,8 @@ public final class GateEvaluator {
     public EvaluationResult evaluate(EvaluationInput input, Environment environment) {
         List<EvaluationError> errors = new ArrayList<>();
         Map<String, GateEntry> entries = new LinkedHashMap<>();
+        Map<String, Check> checks = new HashMap<>();
+        input.checks().forEach(c -> checks.put(c.gateId(), c));
 
         for (GateEntry entry : input.gates()) {
             if (catalog.find(entry.id()).isEmpty()) {
@@ -51,6 +66,10 @@ public final class GateEvaluator {
                 errors.add(new EvaluationError(ErrorCode.LP004, entry.id(),
                         "Gate \"%s\" is complete but links no evidence.".formatted(entry.id())));
             }
+            if (!isBlank(entry.evidence()) && !isEvidenceReference(entry.evidence())) {
+                errors.add(new EvaluationError(ErrorCode.LP006, entry.id(),
+                        "Evidence for gate \"%s\" must be an https link or a file path in the repository.".formatted(entry.id())));
+            }
             entries.put(entry.id(), entry);
         }
 
@@ -61,7 +80,7 @@ public final class GateEvaluator {
 
         List<GateResult> gates = catalog.gates().stream()
                 .filter(g -> g.requiredFor(environment))
-                .map(g -> toResult(g, entries.get(g.id()), input.exposure()))
+                .map(g -> toResult(g, entries.get(g.id()), input.exposure(), checks.get(g.id())))
                 .toList();
 
         List<String> blocking = gates.stream()
@@ -72,7 +91,7 @@ public final class GateEvaluator {
         return new EvaluationResult(environment, errors.isEmpty() && blocking.isEmpty(), blocking, List.copyOf(errors), gates);
     }
 
-    private static GateResult toResult(CatalogGate gate, GateEntry entry, Exposure exposure) {
+    private static GateResult toResult(CatalogGate gate, GateEntry entry, Exposure exposure, Check found) {
         GateStatus status = entry == null ? GateStatus.NOT_STARTED : entry.status();
         String owner = entry == null ? null : entry.owner();
         String evidence = entry == null || isBlank(entry.evidence()) ? null : entry.evidence();
@@ -80,21 +99,40 @@ public final class GateEvaluator {
 
         if (!gate.appliesTo(exposure)) {
             String why = reason != null ? reason : "Applies only to %s apps.".formatted(gate.appliesWhen().exposure().value());
-            return new GateResult(gate.id(), gate.title(), gate.category(), status, GateOutcome.NOT_APPLICABLE, owner, evidence, why);
+            return new GateResult(gate.id(), gate.title(), gate.category(), status, GateOutcome.NOT_APPLICABLE, owner, evidence, why,
+                    gate.proof(), null);
         }
-        GateOutcome outcome = isSatisfied(entry) ? GateOutcome.SATISFIED : GateOutcome.UNSATISFIED;
-        return new GateResult(gate.id(), gate.title(), gate.category(), status, outcome, owner, evidence, reason);
+        CheckResult check = !needsCheck(gate, entry) ? null
+                : found == null ? UNCHECKED : new CheckResult(found.state(), found.detail());
+        GateOutcome outcome = isSatisfied(gate, entry, check) ? GateOutcome.SATISFIED : GateOutcome.UNSATISFIED;
+        return new GateResult(gate.id(), gate.title(), gate.category(), status, outcome, owner, evidence, reason,
+                gate.proof(), check);
     }
 
-    private static boolean isSatisfied(GateEntry entry) {
+    /** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */
+    private static boolean needsCheck(CatalogGate gate, GateEntry entry) {
+        return entry != null && (entry.status() == GateStatus.COMPLETE
+                || (entry.status() == GateStatus.NOT_APPLICABLE && gate.proof() != Proof.DOCUMENT));
+    }
+
+    private static boolean isSatisfied(CatalogGate gate, GateEntry entry, CheckResult check) {
         if (entry == null) {
             return false;
         }
+        boolean document = gate.proof() == Proof.DOCUMENT;
+        boolean verified = check != null && check.state() == CheckState.VERIFIED;
+        boolean linked = check != null && check.state() == CheckState.LINKED;
         return switch (entry.status()) {
-            case COMPLETE -> !isBlank(entry.evidence());
-            case NOT_APPLICABLE -> !isBlank(entry.reason());
+            case COMPLETE -> isEvidenceReference(entry.evidence()) && (verified || (linked && document));
+            case NOT_APPLICABLE -> !isBlank(entry.reason())
+                    && (document || (verified && isEvidenceReference(entry.evidence())));
             default -> false;
         };
+    }
+
+    /** Free text is not evidence. Whether the target is real is checked by the pipeline. */
+    private static boolean isEvidenceReference(String value) {
+        return value != null && (HTTPS_LINK.matcher(value).matches() || REPO_PATH.matcher(value).matches());
     }
 
     private static boolean isBlank(String value) {

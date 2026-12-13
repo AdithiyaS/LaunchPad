@@ -64,7 +64,7 @@ export const detail: AppDetail = {
       errors: [{ code: 'LP004', gateId: 'load', message: 'Gate "load" is complete but links no evidence.' }],
       gates: [
         { id: 'app-scope', title: 'Scope and ownership recorded', category: 'ownership', status: 'complete', outcome: 'satisfied', owner: 'platform-team', evidence: 'javascript:alert(1)' },
-        { id: 'pen-test', title: 'Penetration test complete', category: 'security', status: 'in-progress', outcome: 'unsatisfied' },
+        { id: 'pen-test', title: 'Penetration test complete', category: 'security', status: 'complete', outcome: 'unsatisfied', check: { state: 'reopened', detail: 'src/auth/login.ts changed since this was proven at abc1234.' } },
         { id: 'exposure-review', title: 'External exposure approved', category: 'security', status: 'not-started', outcome: 'not-applicable', reason: 'Applies only to public apps.' },
       ],
     },

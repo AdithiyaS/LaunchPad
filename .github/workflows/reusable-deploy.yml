@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  actions: read         # check the runs given as evidence
+  pull-requests: read   # check who signed off
   id-token: write
 
 concurrency:
@@ -27,6 +29,7 @@ jobs:
     environment: ${{ inputs.environment }}   # production requires reviewer approval (repo settings)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 } # the gate compares this code with the code each proof was made for
 
       - name: Gate check (blocks the deploy if not ready)
         uses: ./actions/gate-check

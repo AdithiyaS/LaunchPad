@@ -1,4 +1,4 @@
-# Every change needs a review from the owning team. Branch protection on main enforces this.
+# Who reviews what. GitHub only enforces this once branch protection on main requires code owner reviews.
 *                       @AdithiyaS
 /spec/                  @AdithiyaS
 /charts/                @AdithiyaS

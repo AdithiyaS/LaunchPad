@@ -6,6 +6,7 @@ import dev.launchpad.readiness.app.AppViews.AppDetail;
 import dev.launchpad.readiness.app.AppViews.AppSummary;
 import dev.launchpad.readiness.app.AppViews.PublishRequest;
 import dev.launchpad.readiness.app.AppViews.ReadinessSummary;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Check;
 import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationResult;
 import dev.launchpad.readiness.evaluation.GateEvaluator;
 import java.time.Clock;
@@ -41,10 +42,11 @@ public class ApplicationService {
         }
         ApplicationRecord record = repository.findByName(name)
                 .orElseGet(() -> new ApplicationRecord(name, clock.instant()));
-        record.apply(manifest, toJson(manifest), request.commitSha(), request.runUrl(), clock.instant());
+        List<Check> checks = request.checks() == null ? List.of() : request.checks();
+        record.apply(manifest, toJson(manifest), toJson(checks), request.commitSha(), request.runUrl(), clock.instant());
         ApplicationRecord saved = repository.save(record);
         log.info("Manifest published app={} commit={}", name, request.commitSha());
-        return toDetail(saved, manifest);
+        return toDetail(saved, manifest, checks);
     }
 
     @Transactional(readOnly = true)
@@ -55,42 +57,50 @@ public class ApplicationService {
     @Transactional(readOnly = true)
     public AppDetail get(String name) {
         ApplicationRecord record = repository.findByName(name).orElseThrow(() -> new AppNotFoundException(name));
-        return toDetail(record, fromJson(record.getManifestJson()));
+        return toDetail(record, readManifest(record), readChecks(record));
     }
 
     private AppSummary toSummary(ApplicationRecord record) {
-        Manifest manifest = fromJson(record.getManifestJson());
-        List<ReadinessSummary> readiness = evaluateAll(manifest).stream().map(ReadinessSummary::of).toList();
+        Manifest manifest = readManifest(record);
+        List<ReadinessSummary> readiness = evaluateAll(manifest, readChecks(record)).stream().map(ReadinessSummary::of).toList();
         return new AppSummary(record.getName(), record.getOwner(), record.getSupportOwner(), manifest.spec().exposure(),
                 record.getDataClassification(), record.getUpdatedAt(), readiness);
     }
 
-    private AppDetail toDetail(ApplicationRecord record, Manifest manifest) {
+    private AppDetail toDetail(ApplicationRecord record, Manifest manifest, List<Check> checks) {
         return new AppDetail(record.getName(), manifest.metadata().description(), record.getOwner(), record.getSupportOwner(),
                 record.getRepository(), record.getDataClassification(), manifest.spec().exposure(), manifest.spec().environments(),
-                record.getCommitSha(), record.getRunUrl(), record.getUpdatedAt(), evaluateAll(manifest));
+                record.getCommitSha(), record.getRunUrl(), record.getUpdatedAt(), evaluateAll(manifest, checks));
     }
 
     /** Evaluates every environment the app declares, in declaration order. */
-    private List<EvaluationResult> evaluateAll(Manifest manifest) {
+    private List<EvaluationResult> evaluateAll(Manifest manifest, List<Check> checks) {
         return manifest.spec().environments().stream()
-                .map(env -> evaluator.evaluate(manifest.toEvaluationInput(), env))
+                .map(env -> evaluator.evaluate(manifest.toEvaluationInput(checks), env))
                 .toList();
     }
 
-    private String toJson(Manifest manifest) {
+    private String toJson(Object value) {
         try {
-            return mapper.writeValueAsString(manifest);
+            return mapper.writeValueAsString(value);
         } catch (JacksonException e) {
-            throw new IllegalStateException("Manifest could not be serialized", e);
+            throw new IllegalStateException("Published data could not be serialized", e);
         }
     }
 
-    private Manifest fromJson(String json) {
+    private Manifest readManifest(ApplicationRecord record) {
+        return fromJson(record.getManifestJson(), Manifest.class);
+    }
+
+    private List<Check> readChecks(ApplicationRecord record) {
+        return List.of(fromJson(record.getChecksJson(), Check[].class));
+    }
+
+    private <T> T fromJson(String json, Class<T> type) {
         try {
-            return mapper.readValue(json, Manifest.class);
+            return mapper.readValue(json, type);
         } catch (JacksonException e) {
-            throw new IllegalStateException("Stored manifest could not be read", e);
+            throw new IllegalStateException("Stored data could not be read", e);
         }
     }
 

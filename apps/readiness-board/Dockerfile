@@ -9,7 +9,7 @@ COPY apps/readiness-board/ ./
 RUN npm run build
 
 # Unprivileged nginx: runs as uid 101 and listens on 8080, no root needed.
-FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:mainline-alpine AS runtime
 # Apply Alpine security fixes released after the base image was built (Trivy blocks fixable CRITICALs).
 USER root
 RUN apk upgrade --no-cache

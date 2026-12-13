@@ -1,5 +1,5 @@
 {
-  "$comment": "LaunchPad gate catalog v1. The single source of truth for which gates exist, which category they belong to, which environments require them, and when they apply. Consumed by the gate-check Action and the Readiness API.",
+  "$comment": "LaunchPad gate catalog v1. The single source of truth for which gates exist, which category they belong to, which environments require them, when they apply, what kind of proof they need, and which areas of the code reopen them. Consumed by the gate-check Action and the Readiness API.",
   "version": 1,
   "categories": [
     { "id": "ownership", "title": "Ownership" },
@@ -12,35 +12,35 @@
     { "id": "post-release", "title": "Post-release" }
   ],
   "gates": [
-    { "id": "app-scope", "category": "ownership", "title": "Scope and ownership recorded", "requiredFor": ["testing", "production"] },
-    { "id": "repo-access", "category": "ownership", "title": "Repository protections and CODEOWNERS", "requiredFor": ["testing", "production"] },
-    { "id": "architecture", "category": "ownership", "title": "Architecture diagram reviewed", "requiredFor": ["production"] },
+    { "id": "app-scope", "category": "ownership", "title": "Scope and ownership recorded", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "repo-access", "category": "ownership", "title": "Repository protections and CODEOWNERS", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "architecture", "category": "ownership", "title": "Architecture diagram reviewed", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["infrastructure"] },
 
-    { "id": "dependencies", "category": "infrastructure", "title": "Dependencies inventoried and reachable", "requiredFor": ["testing", "production"] },
-    { "id": "data-store", "category": "infrastructure", "title": "Database, backup and retention agreed", "requiredFor": ["production"] },
-    { "id": "environments", "category": "infrastructure", "title": "Environments provisioned and isolated", "requiredFor": ["testing", "production"] },
-    { "id": "identity", "category": "infrastructure", "title": "Workload identity with least privilege", "requiredFor": ["testing", "production"] },
-    { "id": "secrets-config", "category": "infrastructure", "title": "Secrets and configuration externalized", "requiredFor": ["testing", "production"] },
+    { "id": "dependencies", "category": "infrastructure", "title": "Dependencies inventoried and reachable", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "data-store", "category": "infrastructure", "title": "Database, backup and retention agreed", "requiredFor": ["production"], "proof": "document" },
+    { "id": "environments", "category": "infrastructure", "title": "Environments provisioned and isolated", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
+    { "id": "identity", "category": "infrastructure", "title": "Workload identity with least privilege", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "secrets-config", "category": "infrastructure", "title": "Secrets and configuration externalized", "requiredFor": ["testing", "production"], "proof": "document" },
 
-    { "id": "container", "category": "build", "title": "Reproducible, hardened container", "requiredFor": ["testing", "production"] },
-    { "id": "pipeline", "category": "build", "title": "Reusable pipeline and deployment config", "requiredFor": ["testing", "production"] },
-    { "id": "preflight", "category": "build", "title": "Deployment preflight passes", "requiredFor": ["testing", "production"] },
+    { "id": "container", "category": "build", "title": "Reproducible, hardened container", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "pipeline", "category": "build", "title": "Reusable pipeline and deployment config", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "preflight", "category": "build", "title": "Deployment preflight passes", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
 
-    { "id": "static-analysis", "category": "security", "title": "Static analysis and image scan clear", "requiredFor": ["testing", "production"] },
-    { "id": "exposure-review", "category": "security", "title": "External exposure approved", "requiredFor": ["production"], "appliesWhen": { "exposure": "public" } },
-    { "id": "pen-test", "category": "security", "title": "Penetration test complete", "requiredFor": ["production"], "appliesWhen": { "exposure": "public" } },
+    { "id": "static-analysis", "category": "security", "title": "Static analysis and image scan clear", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "exposure-review", "category": "security", "title": "External exposure approved", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security", "infrastructure"], "appliesWhen": { "exposure": "public" } },
+    { "id": "pen-test", "category": "security", "title": "Penetration test complete", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security"], "appliesWhen": { "exposure": "public" } },
 
-    { "id": "telemetry", "category": "observability", "title": "Logs, metrics and traces correlated", "requiredFor": ["production"] },
-    { "id": "alerting", "category": "observability", "title": "Dashboards, monitors and alert routing", "requiredFor": ["production"] },
-    { "id": "catalog-entry", "category": "observability", "title": "Service catalog entry validated", "requiredFor": ["production"] },
+    { "id": "telemetry", "category": "observability", "title": "Logs, metrics and traces correlated", "requiredFor": ["production"], "proof": "document" },
+    { "id": "alerting", "category": "observability", "title": "Dashboards, monitors and alert routing", "requiredFor": ["production"], "proof": "document" },
+    { "id": "catalog-entry", "category": "observability", "title": "Service catalog entry validated", "requiredFor": ["production"], "proof": "document" },
 
-    { "id": "functional", "category": "testing", "title": "Functional and acceptance tests pass", "requiredFor": ["production"] },
-    { "id": "load", "category": "testing", "title": "Load test meets agreed targets", "requiredFor": ["production"] },
-    { "id": "stress", "category": "testing", "title": "Stress limits documented", "requiredFor": ["production"] },
+    { "id": "functional", "category": "testing", "title": "Functional and acceptance tests pass", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "load", "category": "testing", "title": "Load test meets agreed targets", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "stress", "category": "testing", "title": "Stress limits documented", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
 
-    { "id": "runbook", "category": "release", "title": "Runbook and support handoff", "requiredFor": ["production"] },
-    { "id": "release-approval", "category": "release", "title": "Release approved with rollback plan", "requiredFor": ["production"] },
+    { "id": "runbook", "category": "release", "title": "Runbook and support handoff", "requiredFor": ["production"], "proof": "document" },
+    { "id": "release-approval", "category": "release", "title": "Release approved with rollback plan", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["code", "security", "infrastructure"] },
 
-    { "id": "post-release", "category": "post-release", "title": "Observation window passed", "requiredFor": [] }
+    { "id": "post-release", "category": "post-release", "title": "Observation window passed", "requiredFor": [], "proof": "document" }
   ]
 }

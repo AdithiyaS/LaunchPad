@@ -2,6 +2,8 @@ package dev.launchpad.readiness;
 
 import dev.launchpad.readiness.app.Manifest;
 import dev.launchpad.readiness.evaluation.Environment;
+import dev.launchpad.readiness.evaluation.EvaluationModels.Check;
+import dev.launchpad.readiness.evaluation.EvaluationModels.CheckState;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateEntry;
 import dev.launchpad.readiness.evaluation.Exposure;
 import dev.launchpad.readiness.evaluation.GateStatus;
@@ -21,18 +23,25 @@ public final class TestManifests {
                         new Manifest.Runtime(8080, new Manifest.Health("/livez", "/readyz")),
                         new Manifest.Build(".", "Dockerfile", "make test"),
                         List.of(Environment.TESTING, Environment.PRODUCTION),
-                        Exposure.INTERNAL),
+                        Exposure.INTERNAL, null, null),
                 gates);
     }
 
     public static GateEntry complete(String id) {
-        return new GateEntry(id, GateStatus.COMPLETE, "platform", "https://example.com/evidence/" + id, null, null);
+        return new GateEntry(id, GateStatus.COMPLETE, "platform", "https://example.com/evidence/" + id, null, null, null);
+    }
+
+    public static Check verified(String id) {
+        return new Check(id, CheckState.VERIFIED, "Checked.");
     }
 
     public static final String VALID_JSON = """
             {
               "commitSha": "0123abcd",
               "runUrl": "https://github.com/example/demo-app/actions/runs/1",
+              "checks": [
+                { "gateId": "app-scope", "state": "linked", "detail": "Link to example.com." }
+              ],
               "manifest": {
                 "apiVersion": "launchpad.dev/v1",
                 "kind": "Application",

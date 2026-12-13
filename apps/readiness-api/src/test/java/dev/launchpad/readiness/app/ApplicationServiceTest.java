@@ -2,6 +2,7 @@ package dev.launchpad.readiness.app;
 
 import static dev.launchpad.readiness.TestManifests.complete;
 import static dev.launchpad.readiness.TestManifests.manifest;
+import static dev.launchpad.readiness.TestManifests.verified;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -50,7 +51,7 @@ class ApplicationServiceTest {
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var detail = service.publish("demo-app",
-                new PublishRequest(manifest("demo-app", List.of(complete("app-scope"))), "abc1234", null));
+                new PublishRequest(manifest("demo-app", List.of(complete("app-scope"))), null, "abc1234", null));
 
         assertThat(detail.name()).isEqualTo("demo-app");
         assertThat(detail.commitSha()).isEqualTo("abc1234");
@@ -66,7 +67,7 @@ class ApplicationServiceTest {
         when(repository.findByName("demo-app")).thenReturn(Optional.of(existing));
         when(repository.save(existing)).thenReturn(existing);
 
-        service.publish("demo-app", new PublishRequest(manifest("demo-app", List.of()), null, null));
+        service.publish("demo-app", new PublishRequest(manifest("demo-app", List.of()), null, null, null));
 
         assertThat(existing.getCreatedAt()).isEqualTo(NOW.minusSeconds(3600));
         assertThat(existing.getUpdatedAt()).isEqualTo(NOW);
@@ -75,7 +76,7 @@ class ApplicationServiceTest {
 
     @Test
     void publishRejectsAPathThatDoesNotMatchTheManifestName() {
-        var request = new PublishRequest(manifest("other-app", List.of()), null, null);
+        var request = new PublishRequest(manifest("other-app", List.of()), null, null, null);
 
         assertThatThrownBy(() -> service.publish("demo-app", request)).isInstanceOf(NameMismatchException.class);
         verify(repository, never()).save(any());
@@ -92,7 +93,7 @@ class ApplicationServiceTest {
     void storedManifestsRoundTripThroughJson() {
         when(repository.findByName("demo-app")).thenReturn(Optional.empty());
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        service.publish("demo-app", new PublishRequest(manifest("demo-app", List.of(complete("container"))), null, null));
+        service.publish("demo-app", new PublishRequest(manifest("demo-app", List.of(complete("container"))), List.of(verified("container")), null, null));
         var captor = org.mockito.ArgumentCaptor.forClass(ApplicationRecord.class);
         verify(repository).save(captor.capture());
         when(repository.findAllByOrderByNameAsc()).thenReturn(List.of(captor.getValue()));
@@ -104,5 +105,16 @@ class ApplicationServiceTest {
             assertThat(s.readiness()).hasSize(2);
             assertThat(s.readiness().getFirst().satisfied()).isGreaterThanOrEqualTo(1);
         });
+    }
+
+    @Test
+    void claimsPublishedWithoutChecksDoNotCount() {
+        when(repository.findByName("demo-app")).thenReturn(Optional.empty());
+        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var detail = service.publish("demo-app",
+                new PublishRequest(manifest("demo-app", List.of(complete("container"))), null, null, null));
+
+        assertThat(detail.evaluations().getFirst().blocking()).contains("container");
     }
 }

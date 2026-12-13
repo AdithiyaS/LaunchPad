@@ -3,7 +3,7 @@ import { evaluate } from './evaluate.js';
 import { catalog, ManifestError, parseManifest } from './manifest.js';
 import { publishManifest } from './publish.js';
 import { renderMarkdown } from './report.js';
-import type { Environment, EvaluationResult } from './types.js';
+import type { Check, Environment, EvaluationResult, Manifest } from './types.js';
 
 export interface RunInputs {
   manifestPath: string;
@@ -24,6 +24,8 @@ export interface RunPorts {
   setOutput(name: string, value: string): void;
   writeSummary(markdown: string): Promise<void>;
   publish?: typeof publishManifest;
+  /** Checks the evidence. Without it every claim stays unchecked, which blocks. */
+  verify?(manifest: Manifest, manifestPath: string): Promise<Check[]>;
 }
 
 const ENVIRONMENTS: readonly Environment[] = ['testing', 'production'];
@@ -47,9 +49,16 @@ export async function run(inputs: RunInputs, ports: RunPorts): Promise<Evaluatio
     return undefined;
   }
 
+  let checks: Check[] = [];
+  try {
+    checks = (await ports.verify?.(manifest, inputs.manifestPath)) ?? [];
+  } catch (err) {
+    ports.warn(`Evidence could not be checked: ${(err as Error).message}`);
+  }
+
   const result = evaluate(
     catalog,
-    { environments: manifest.spec.environments, exposure: manifest.spec.exposure, gates: manifest.gates },
+    { environments: manifest.spec.environments, exposure: manifest.spec.exposure, gates: manifest.gates, checks },
     environment,
   );
 
@@ -60,7 +69,7 @@ export async function run(inputs: RunInputs, ports: RunPorts): Promise<Evaluatio
   if (inputs.apiUrl && inputs.apiKey) {
     try {
       const publish = ports.publish ?? publishManifest;
-      const opts: Parameters<typeof publishManifest>[0] = { apiUrl: inputs.apiUrl, apiKey: inputs.apiKey, manifest };
+      const opts: Parameters<typeof publishManifest>[0] = { apiUrl: inputs.apiUrl, apiKey: inputs.apiKey, manifest, checks };
       if (inputs.commitSha) opts.commitSha = inputs.commitSha;
       if (inputs.runUrl) opts.runUrl = inputs.runUrl;
       await publish(opts);
@@ -77,6 +86,7 @@ export async function run(inputs: RunInputs, ports: RunPorts): Promise<Evaluatio
     const reasons = [
       ...result.errors.map((e) => `${e.code}: ${e.message}`),
       ...(result.blocking.length ? [`Blocking gates: ${result.blocking.join(', ')}`] : []),
+      ...result.gates.filter((g) => g.outcome === 'unsatisfied' && g.check).map((g) => `  ${g.id} (${g.check?.state}): ${g.check?.detail}`),
     ];
     const message = `${manifest.metadata.name} is NOT ready for ${environment}.\n${reasons.join('\n')}`;
     if (inputs.failOnNotReady) ports.fail(message);

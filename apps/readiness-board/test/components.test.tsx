@@ -40,7 +40,8 @@ describe('AppDetailView', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('LP004');
     const pen = screen.getByText('Penetration test complete').closest('tr');
     expect(pen).not.toBeNull();
-    expect(within(pen as HTMLElement).getByText('Blocking')).toBeInTheDocument();
+    expect(within(pen as HTMLElement).getByText('Reopened')).toBeInTheDocument();
+    expect(within(pen as HTMLElement).getByText(/login\.ts changed since this was proven/)).toBeInTheDocument();
     expect(screen.getByText('Applies only to public apps.')).toBeInTheDocument();
   });
 

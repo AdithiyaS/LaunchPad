@@ -3,7 +3,7 @@
 LaunchPad needs two things from an app: a **Dockerfile** and a **`launchpad.yaml`**. Language does not matter.
 
 ### 1. Write the manifest
-Copy `apps/readiness-api/launchpad.yaml` to `apps/<your-app>/launchpad.yaml`. Set `metadata` (name, owner, support owner, data classification), `spec.runtime` (port, health paths), `spec.build` (Dockerfile, test command) and `spec.exposure` (internal or public). Start every gate at `not-started`.
+Copy `apps/readiness-api/launchpad.yaml` to `apps/<your-app>/launchpad.yaml`. Set `metadata` (name, owner, support owner, data classification), `spec.runtime` (port, health paths), `spec.build` (Dockerfile, test command) `spec.exposure` (internal or public), `spec.areas` (which files are code, security and infrastructure) and `spec.approvers` (GitHub logins who may sign off). Start every gate at `not-started`.
 
 ```bash
 node actions/gate-check/dist/cli.js apps/<your-app>/launchpad.yaml testing
@@ -21,4 +21,4 @@ Add the app to `apps` in `infra/platform/variables.tf` with `needs_identity = tr
 ### 5. Add the pipeline
 Copy `.github/workflows/readiness-api.yml`, change the app name, paths and `toolchain`. Push. The app appears on the Readiness Board after its first gate check.
 
-Then work through the gates: link evidence as you complete each one. Production deploys unlock when every required gate is cleared.
+Then work through the gates: link evidence as you complete each one. [What counts as proof](../spec/README.md#checking-the-proof) depends on the gate. Production deploys unlock when every required gate is cleared.

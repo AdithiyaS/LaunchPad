@@ -34,10 +34,8 @@ up:              ## Run the stack locally on http://localhost:5173
 down:
 	docker compose down -v
 
-publish-local:   ## Publish the sample manifests to the local API
+publish-local:   ## Check the sample manifests and publish the results to the local API
 	@for m in apps/*/launchpad.yaml; do \
-	  name=$$(basename $$(dirname $$m)); \
-	  node -e "const y=require('./actions/gate-check/node_modules/yaml');const fs=require('fs');process.stdout.write(JSON.stringify({manifest:y.parse(fs.readFileSync('$$m','utf8'))}))" \
-	  | curl -fsS -X PUT -H 'Content-Type: application/json' -H 'X-Api-Key: $(API_KEY)' --data-binary @- $(API_URL)/api/v1/apps/$$name/manifest > /dev/null \
-	  && echo "published $$name"; \
+	  LAUNCHPAD_API_URL=$(API_URL) LAUNCHPAD_API_KEY=$(API_KEY) \
+	  node actions/gate-check/dist/cli.js $$m production 2>&1 | grep -E 'Published|Could not|could not' | sed "s|^|$$m: |"; \
 	done

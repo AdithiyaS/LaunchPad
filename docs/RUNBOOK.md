@@ -20,7 +20,7 @@ Owner: platform-team · On-call: platform-oncall
 3. Ready but failing → logs, then Datadog APM for the failing endpoint.
 
 **Deploy blocked by the gate check**
-Expected behaviour. The job summary lists blocking gates. Fix the gate (or mark it `n/a` with a reason) in `launchpad.yaml` and re-run. Never bypass the gate by editing the workflow.
+Expected behaviour. The job summary lists blocking gates. It also says why: for example, which file changed since a sign-off. Fix the cause or get a new sign-off, update `launchpad.yaml` and re-run. Never bypass the gate by editing the workflow.
 
 **Deploy failed and rolled back**
 Helm runs with `--atomic`, so a failed rollout restores the previous release automatically. Inspect with `kubectl -n <env> describe pod` (probe failures, image pull, CSI mount) and `helm -n <env> history <app>`.

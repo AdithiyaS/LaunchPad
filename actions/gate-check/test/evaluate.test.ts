@@ -45,7 +45,7 @@ describe('evaluate', () => {
   it('carries owner and evidence through to the result', () => {
     const result = evaluate(
       catalog,
-      { ...base, gates: [{ id: 'container', status: 'complete', owner: 'platform', evidence: 'https://ci/run/1' }] },
+      { ...base, gates: [{ id: 'container', status: 'complete', owner: 'platform', evidence: 'https://ci/run/1' }], checks: [{ gateId: 'container', state: 'verified', detail: 'ok' }] },
       'testing',
     );
     expect(result.gates.find((g) => g.id === 'container')).toMatchObject({

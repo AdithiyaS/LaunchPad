@@ -114,10 +114,15 @@ function GateRow({ gate }: { gate: GateResult }) {
   return (
     <tr className={`gate gate--${gate.outcome}`}>
       <td>{gate.title}</td>
-      <td><span className={`pill pill--${gate.outcome}`}>{OUTCOME_LABEL[gate.outcome]}</span></td>
+      <td><span className={`pill pill--${gate.outcome}`}>{gate.check?.state === 'reopened' ? 'Reopened' : OUTCOME_LABEL[gate.outcome]}</span></td>
       <td>{gate.status}</td>
       <td>{gate.owner ?? '—'}</td>
-      <td>{href ? <a href={href} target="_blank" rel="noreferrer">evidence</a> : gate.reason ?? '—'}</td>
+      <td>
+        {href ? <a href={href} target="_blank" rel="noreferrer">evidence</a> : gate.evidence && <code>{gate.evidence}</code>}
+        {gate.reason && <div>{gate.reason}</div>}
+        {gate.check && <div>{gate.check.detail}</div>}
+        {!gate.evidence && !gate.reason && !gate.check && '—'}
+      </td>
     </tr>
   );
 }

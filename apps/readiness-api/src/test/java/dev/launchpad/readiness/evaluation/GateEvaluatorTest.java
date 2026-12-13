@@ -4,6 +4,7 @@ import static dev.launchpad.readiness.TestManifests.complete;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import dev.launchpad.readiness.TestManifests;
 import dev.launchpad.readiness.catalog.GateCatalog;
 import dev.launchpad.readiness.evaluation.EvaluationModels.EvaluationInput;
 import dev.launchpad.readiness.evaluation.EvaluationModels.GateEntry;
@@ -19,7 +20,8 @@ class GateEvaluatorTest {
     private final GateEvaluator evaluator = new GateEvaluator(catalog);
 
     private EvaluationInput input(Exposure exposure, List<GateEntry> gates) {
-        return new EvaluationInput(List.of(Environment.TESTING, Environment.PRODUCTION), exposure, gates);
+        return new EvaluationInput(List.of(Environment.TESTING, Environment.PRODUCTION), exposure, gates,
+                gates.stream().map(g -> TestManifests.verified(g.id())).toList());
     }
 
     @Test
@@ -66,7 +68,7 @@ class GateEvaluatorTest {
 
     @Test
     void blankEvidenceIsTreatedAsMissing() {
-        GateEntry blank = new GateEntry("container", GateStatus.COMPLETE, null, "   ", null, null);
+        GateEntry blank = new GateEntry("container", GateStatus.COMPLETE, null, "   ", null, null, null);
 
         var result = evaluator.evaluate(input(Exposure.INTERNAL, List.of(blank)), Environment.TESTING);
 
