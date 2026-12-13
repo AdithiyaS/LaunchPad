@@ -20,27 +20,40 @@ spec:
     test: cd apps/readiness-board && npm ci && npm run typecheck && npm run test:coverage
   environments: [testing, production]
   exposure: public
+  # A change in an area reopens the gates that depend on it (reopensOn in spec/gate-catalog.json).
+  areas:
+    code: [apps/readiness-board/**]
+    security: [apps/readiness-board/nginx/**]
+    infrastructure: [infra/**, charts/**, apps/readiness-board/deploy/**]
+  approvers: [AdithiyaS]
 
 gates:
-  - { id: app-scope, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-board/launchpad.yaml" }
-  - { id: repo-access, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/CODEOWNERS" }
-  - { id: architecture, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md" }
-  - { id: dependencies, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md#dependencies" }
+  # Ownership
+  - { id: app-scope, status: complete, owner: platform-team, evidence: "apps/readiness-board/launchpad.yaml" }
+  - { id: repo-access, status: in-progress, owner: platform-team, notes: "CODEOWNERS is in place. Branch protection on main is not turned on yet." }
+  - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Needs sign-off from an approver who did not write the change." }
+  # Infrastructure & identity
+  - { id: dependencies, status: complete, owner: platform-team, evidence: "docs/ARCHITECTURE.md" }
   - { id: data-store, status: n/a, reason: "Stateless static site; all data comes from readiness-api." }
-  - { id: environments, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/infra/platform/main.tf" }
+  - { id: environments, status: not-started, owner: platform-team, notes: "Terraform is written but has not been applied." }
   - { id: identity, status: n/a, reason: "Serves static files and proxies to the API; needs no Azure identity." }
-  - { id: secrets-config, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-board/nginx/default.conf.template" }
-  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-board/Dockerfile" }
-  - { id: pipeline, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-build.yml" }
-  - { id: preflight, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-deploy.yml" }
-  - { id: static-analysis, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/security/code-scanning" }
+  - { id: secrets-config, status: complete, owner: platform-team, evidence: "apps/readiness-board/nginx/default.conf.template" }
+  # Build & deploy
+  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-board.yml", job: "build / Build and scan" }
+  - { id: pipeline, status: complete, owner: platform-team, evidence: ".github/workflows/reusable-build.yml" }
+  - { id: preflight, status: not-started, owner: platform-team, notes: "Nothing has been deployed yet." }
+  # Security
+  - { id: static-analysis, status: in-progress, owner: platform-team, notes: "The image scan passes. CodeQL is skipped until the repository is public." }
   - { id: exposure-review, status: not-started, owner: security-team }
   - { id: pen-test, status: not-started, owner: security-team }
-  - { id: telemetry, status: in-progress, owner: platform-team, notes: "RUM wired; enable with DD_RUM_* values in Testing." }
+  # Observability
+  - { id: telemetry, status: in-progress, owner: platform-team, notes: "RUM is wired; not proven in a running environment." }
   - { id: alerting, status: not-started, owner: platform-team }
-  - { id: catalog-entry, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-board/entity.datadog.yaml" }
-  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-board.yml" }
+  - { id: catalog-entry, status: in-progress, owner: platform-team, notes: "entity.datadog.yaml is written; not loaded into a catalog yet." }
+  # Testing
+  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-board.yml", job: "build / Test" }
   - { id: load, status: not-started, owner: platform-team }
   - { id: stress, status: not-started, owner: platform-team }
-  - { id: runbook, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md" }
+  # Release
+  - { id: runbook, status: complete, owner: platform-team, evidence: "docs/RUNBOOK.md" }
   - { id: release-approval, status: not-started, owner: platform-team }

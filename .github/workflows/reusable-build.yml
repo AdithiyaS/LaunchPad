@@ -53,10 +53,14 @@ jobs:
 
   gate-report:
     name: Gate report (production)
+    needs: [test, build]
+    if: ${{ !cancelled() }}
+    permissions: { contents: read, actions: read, pull-requests: read }
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 } # the gate compares this code with the code each proof was made for
       - name: Report production readiness without blocking
         uses: ./actions/gate-check
         with:
@@ -65,7 +69,7 @@ jobs:
           fail-on-not-ready: "false"
 
   build:
-    name: Build, scan${{ inputs.push && ' and push' || '' }}
+    name: Build and scan # named in launchpad.yaml as evidence; keep it stable
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 30

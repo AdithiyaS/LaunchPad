@@ -31,6 +31,8 @@ export interface GateResult {
   owner?: string;
   evidence?: string;
   reason?: string;
+  proof?: 'automated' | 'approval' | 'document';
+  check?: { state: 'verified' | 'linked' | 'reopened' | 'failed' | 'unchecked'; detail: string };
 }
 
 export interface EvaluationError {

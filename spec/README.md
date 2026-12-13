@@ -22,10 +22,39 @@ Given an app manifest, the catalog, and a target environment:
    - `LP005` the target environment is not in `spec.environments`.
 2. **Select required gates**: catalog gates whose `requiredFor` contains the environment, in catalog order.
 3. **Apply conditions**: a gate with `appliesWhen` that does not match the app (for example `exposure: public` on an internal app) is automatically satisfied and reported as *not applicable*.
-4. **Satisfaction**: a required, applicable gate is satisfied only when its status is `complete` with evidence, or `n/a` with a reason. A gate missing from the manifest counts as `not-started`.
+4. **Satisfaction**: a required, applicable gate is satisfied only when the claim made for it has been checked (next section). A gate missing from the manifest counts as `not-started`.
 5. **Result**: `ready = errors.length == 0 && blocking.length == 0`. `blocking` lists unsatisfied required gate ids in catalog order.
 
 A pipeline must refuse to deploy when `ready` is false.
+
+## Checking the proof
+
+Every gate in the catalog says what `proof` it needs. The pipeline checks it and records one state per gate.
+
+| Proof | What is accepted | What is checked |
+|---|---|---|
+| `automated` | A GitHub Actions run or workflow link, optionally with a `job` | It belongs to this repository, was not started by a pull request or fork, and finished as `success`. Skipped does not count. |
+| `approval` | A merged pull request | Someone in `spec.approvers` approved its final version, and that person did not open it or commit to it. |
+| `document` | A file in the repository, or another `https` link | The file exists and is not empty. Other links are accepted but shown as *linked*, because they cannot be checked. |
+
+| State | Meaning | Clears the gate |
+|---|---|---|
+| `verified` | Checked, and true for the code being released | Yes |
+| `linked` | External link that cannot be checked | Only for `document` gates |
+| `reopened` | Was true, but related files changed afterwards | No |
+| `failed` | Checked, and does not hold | No |
+| `unchecked` | Could not be checked, or nobody checked it | No |
+
+**Reopening.** A gate's `reopensOn` names the areas it depends on, and `spec.areas` in the manifest says which files are in each area. If any of those files differ between the proven commit and the release, the gate reopens. An area that is not described covers the whole repository. Changing `spec` in the manifest also reopens gates; changing gate statuses does not. Automated gates also reopen when a workflow file changes.
+
+**Not applicable.** A `document` gate needs only a reason. Skipping an `automated` or `approval` gate needs a reason and the same sign-off as an `approval` gate.
+
+## What this does not prove
+
+- That a test is meaningful, or that a linked run is the right kind of test. The report names the workflow and job so a reviewer can see it.
+- That a document is accurate, or that an approver did a good job.
+- That `exposure`, `areas` and `approvers` are honest. They live in the same repository as the code, so protect the manifest with CODEOWNERS and branch protection.
+- Anything, if people can edit the workflow or push to `main` without review. LaunchPad relies on GitHub's own protections for that.
 
 ## Why a shared catalog and shared vectors
 

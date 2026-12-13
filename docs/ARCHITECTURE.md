@@ -56,7 +56,7 @@ flowchart TB
 
 ## Data
 
-`applications` table: one row per app with the latest manifest stored whole (`manifest_json`). Gates are re-evaluated on every read against the current catalog, so a catalog change applies to every app immediately. Data classification: **internal** (no personal or sensitive data).
+`applications` table: one row per app with the latest manifest stored whole (`manifest_json`), next to what the pipeline found when it checked the evidence (`checks_json`). Gates are re-evaluated on every read against the current catalog, so a catalog change applies to every app immediately. Data classification: **internal** (no personal or sensitive data).
 
 ## Environments
 

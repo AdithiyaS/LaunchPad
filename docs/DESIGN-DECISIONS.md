@@ -10,7 +10,7 @@ Reviewable in PRs, versioned with the code, diffable in audits. Evidence is a li
 The decision is made in the pipeline (TypeScript Action) and reported by the API (Java). They must never disagree, so both run `spec/test-vectors/evaluation.json`. Changing a rule means changing the vectors, which breaks both suites until both agree.
 
 ### 4. N/A requires a reason; complete requires evidence
-"Done" without proof and "skipped" without justification are the two ways checklists rot. Both are errors, not warnings.
+Both are checked, not taken on trust (see decision 10). "Done" without proof and "skipped" without justification are the two ways checklists rot. Both are errors, not warnings.
 
 ### 5. Build once, promote the digest
 The image that passed Testing is the image that ships. Rebuilding per environment can pull different dependencies. Config differs per environment; the artifact never does.
@@ -26,3 +26,11 @@ The gate fails the deploy when unsure. Publishing to the Readiness API is best-e
 
 ### 9. Store the manifest whole, evaluate on read
 A catalog change (for example a new gate) applies to every app immediately, without migrations or re-publishing.
+
+### 10. Proof belongs to a version of the code
+A green checklist goes stale when the code behind it changes. Each proof is tied to a commit, and a gate reopens only when files it depends on differ from that commit. Comparing file contents, rather than dates, means an unrelated change reopens nothing and a reverted change closes the gate again. The rules are plain file patterns, so every decision can be explained.
+
+**Trade-off:** someone has to describe the areas. Leaving one out is safe but noisy, because it then covers the whole repository.
+
+### 11. Unknown means no
+If GitHub cannot be reached, a commit cannot be fetched or a token lacks access, the gate stays closed and says why. An outage can delay a release; it cannot approve one.

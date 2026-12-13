@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/reusable-build.yml
-    permissions: { contents: read, actions: read, id-token: write, security-events: write }
+    permissions: { contents: read, actions: read, pull-requests: read, id-token: write, security-events: write }
     with:
       manifest: apps/readiness-api/launchpad.yaml
       toolchain: java
@@ -30,7 +30,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
     needs: build
     uses: ./.github/workflows/reusable-deploy.yml
-    permissions: { contents: read, id-token: write }
+    permissions: { contents: read, actions: read, pull-requests: read, id-token: write }
     secrets: inherit
     with:
       manifest: apps/readiness-api/launchpad.yaml
@@ -42,7 +42,7 @@ jobs:
   production:
     needs: [build, testing]
     uses: ./.github/workflows/reusable-deploy.yml
-    permissions: { contents: read, id-token: write }
+    permissions: { contents: read, actions: read, pull-requests: read, id-token: write }
     secrets: inherit
     with:
       manifest: apps/readiness-api/launchpad.yaml

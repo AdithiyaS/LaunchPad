@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 
 jobs:
   check:
@@ -20,6 +22,7 @@ jobs:
         working-directory: actions/gate-check
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "22", cache: npm, cache-dependency-path: actions/gate-check/package-lock.json }
       - run: npm ci
@@ -30,9 +33,12 @@ jobs:
         run: node spec/tools/generate-vectors.mjs && git diff --exit-code spec/test-vectors
       - name: Bundled dist matches source
         run: npm run build && git diff --exit-code dist
-      - name: Every app manifest is valid
+      - name: Every app manifest is valid (ready or not)
         working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           for m in apps/*/launchpad.yaml; do
-            node actions/gate-check/dist/cli.js "$m" testing > /dev/null
+            code=0; node actions/gate-check/dist/cli.js "$m" testing || code=$?
+            [ "$code" -le 1 ] || exit "$code"   # 1 = valid but not ready, 2 = broken manifest
           done

@@ -21,32 +21,38 @@ spec:
     test: mvn -B verify -f apps/readiness-api/pom.xml
   environments: [testing, production]
   exposure: internal
+  # A change in an area reopens the gates that depend on it (reopensOn in spec/gate-catalog.json).
+  areas:
+    code: [apps/readiness-api/**, spec/gate-catalog.json]
+    security: [apps/readiness-api/src/main/java/dev/launchpad/readiness/security/**]
+    infrastructure: [infra/**, charts/**, apps/readiness-api/deploy/**]
+  approvers: [AdithiyaS]
 
 gates:
   # Ownership
-  - { id: app-scope, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/launchpad.yaml" }
-  - { id: repo-access, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/CODEOWNERS" }
-  - { id: architecture, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md" }
+  - { id: app-scope, status: complete, owner: platform-team, evidence: "apps/readiness-api/launchpad.yaml" }
+  - { id: repo-access, status: in-progress, owner: platform-team, notes: "CODEOWNERS is in place. Branch protection on main is not turned on yet." }
+  - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Needs sign-off from an approver who did not write the change." }
   # Infrastructure & identity
-  - { id: dependencies, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/ARCHITECTURE.md#dependencies" }
-  - { id: data-store, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md#backup-and-restore" }
-  - { id: environments, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/infra/platform/main.tf" }
-  - { id: identity, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/infra/modules/app-onboarding/main.tf" }
-  - { id: secrets-config, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/charts/web-app/templates/secretproviderclass.yaml" }
+  - { id: dependencies, status: complete, owner: platform-team, evidence: "docs/ARCHITECTURE.md" }
+  - { id: data-store, status: complete, owner: platform-team, evidence: "docs/RUNBOOK.md" }
+  - { id: environments, status: not-started, owner: platform-team, notes: "Terraform is written but has not been applied." }
+  - { id: identity, status: in-progress, owner: platform-team, notes: "Defined in infra/modules/app-onboarding; not applied yet." }
+  - { id: secrets-config, status: in-progress, owner: platform-team, notes: "Chart mounts secrets from Key Vault; no vault exists yet." }
   # Build & deploy
-  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/Dockerfile" }
-  - { id: pipeline, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-build.yml" }
-  - { id: preflight, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/.github/workflows/reusable-deploy.yml" }
+  - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-api.yml", job: "build / Build and scan" }
+  - { id: pipeline, status: complete, owner: platform-team, evidence: ".github/workflows/reusable-build.yml" }
+  - { id: preflight, status: not-started, owner: platform-team, notes: "Nothing has been deployed yet." }
   # Security
-  - { id: static-analysis, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/security/code-scanning" }
+  - { id: static-analysis, status: in-progress, owner: platform-team, notes: "The image scan passes. CodeQL is skipped until the repository is public." }
   # Observability
-  - { id: telemetry, status: in-progress, owner: platform-team, notes: "APM via Datadog library injection; verify trace-log correlation in Testing." }
+  - { id: telemetry, status: in-progress, owner: platform-team, notes: "Datadog library injection is configured; not proven in a running environment." }
   - { id: alerting, status: not-started, owner: platform-team }
-  - { id: catalog-entry, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/apps/readiness-api/entity.datadog.yaml" }
+  - { id: catalog-entry, status: in-progress, owner: platform-team, notes: "entity.datadog.yaml is written; not loaded into a catalog yet." }
   # Testing
-  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-api.yml" }
+  - { id: functional, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-api.yml", job: "build / Test" }
   - { id: load, status: not-started, owner: platform-team }
   - { id: stress, status: not-started, owner: platform-team }
   # Release
-  - { id: runbook, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/blob/main/docs/RUNBOOK.md" }
+  - { id: runbook, status: complete, owner: platform-team, evidence: "docs/RUNBOOK.md" }
   - { id: release-approval, status: not-started, owner: platform-team }

@@ -23,7 +23,7 @@ flowchart LR
 
 1. **Each app declares a contract** — `launchpad.yaml`: who owns it, how it runs, and the status + evidence of every gate. ([schema](spec/launchpad.schema.json))
 2. **A shared gate catalog** defines the gates, their categories, which environments require them, and when they apply (e.g. pen testing only for public apps). ([catalog](spec/gate-catalog.json))
-3. **The gate-check Action** evaluates the manifest in the pipeline and **blocks the deploy** unless every required gate is complete with evidence, or N/A with a reason.
+3. **The gate-check Action** evaluates the manifest in the pipeline and **blocks the deploy** unless every required gate has proof that holds **for the code being released**. It asks GitHub whether the run really passed and who really approved, and it reopens a gate when the files behind it change. ([rules and limits](spec/README.md#checking-the-proof))
 4. **One reusable workflow, one Helm chart, one Terraform module** onboard any app. Apps differ only in values.
 5. **The Readiness Board** shows every app, every gate, and what is blocking — the same decision the pipeline makes, because both implementations pass the same [shared test vectors](spec/test-vectors/evaluation.json).
 
@@ -55,7 +55,8 @@ The kit only needs a Dockerfile and a `launchpad.yaml`. Each row is an app onboa
 
 ```bash
 docker compose up --build -d        # Postgres + API + Board on http://localhost:5173
-make publish-local                  # publish the sample manifests
+export GITHUB_TOKEN=$(gh auth token) # only needed while the repository is private
+make publish-local                  # check the sample manifests and publish the results
 make check-manifests                # see which environments each app is ready for
 ```
 
@@ -67,6 +68,8 @@ node actions/gate-check/dist/cli.js apps/readiness-api/launchpad.yaml production
 
 ## Deploy to Azure
 
+> The Azure path is a reference setup. It is linted and validated in CI but has **not been deployed yet**.
+
 See [docs/SETUP-AZURE.md](docs/SETUP-AZURE.md) — designed to run on an Azure free account (one small AKS node, free tiers, `terraform destroy` when done).
 
 ## Onboard your app
@@ -77,11 +80,11 @@ Five steps: [docs/ONBOARD-A-NEW-APP.md](docs/ONBOARD-A-NEW-APP.md).
 
 | Component | Tests |
 |---|---|
-| gate-check Action | 37 tests (shared vectors, schema, report escaping, orchestration, publish); coverage gate ≥ 90% lines |
-| Readiness API | 46 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
+| gate-check Action | 81 tests (shared vectors, evidence checks against a real Git repository, forged and stale evidence, schema, report escaping, publish); coverage gate ≥ 90% lines |
+| Readiness API | 60 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
 | Readiness Board | 18 tests: API client, link safety, components, loading / error / retry flows; coverage gate ≥ 85% lines |
 
-Supply chain: actions pinned to commit SHAs, base images pinned to digests (Renovate), SBOM + provenance on every image, Trivy and CodeQL on every change.
+Supply chain: actions pinned to commit SHAs, base images pinned to digests (Renovate), SBOM + provenance on every image, Trivy on every change. CodeQL is configured and starts when the repository is public.
 
 ## Related work
 
