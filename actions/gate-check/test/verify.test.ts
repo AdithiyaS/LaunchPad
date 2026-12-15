@@ -206,6 +206,13 @@ describe('human gates', () => {
     expect((await check(pen)).state).toBe('reopened');
   });
 
+  it('name both the old and the new file when security code is renamed within its area', async () => {
+    box.git('mv', 'src/auth/login.ts', 'src/auth/session.ts');
+    const result = await check(pen);
+    expect(result.state).toBe('reopened');
+    expect(result.detail).toMatch(/^src\/auth\/login\.ts and 1 more changed/);
+  });
+
   it('refuse self-approval by the author or by anyone who pushed to it', async () => {
     hub.reviewList = [approval(sha, { user: { login: 'alex', type: 'User' } })];
     box.manifest.spec.approvers = ['alex'];
