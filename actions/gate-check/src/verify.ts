@@ -66,11 +66,14 @@ async function verifyGate(ctx: VerifyContext, gate: CatalogGate, entry: GateEntr
 
 async function verifyDocument(ctx: VerifyContext, evidence: string): Promise<Outcome> {
   if (!evidence.startsWith('https://')) {
-    return (await ctx.repo.hasPath(evidence)) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
+    return (await ctx.repo.hasFile(evidence)) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
   }
   const link = githubPath(evidence, ctx.repository);
-  const file = link && /^blob\/[^/]+\/(.+)$/.exec(link)?.[1];
-  if (file) return verifyDocument(ctx, decodeURIComponent(file));
+  if (link !== undefined) {
+    // A link into this repository can be checked, so it must point at a file: a folder or the home page proves nothing.
+    const file = /^blob\/[^/]+\/([^?#]+)/.exec(link)?.[1];
+    return file ? verifyDocument(ctx, decodeURIComponent(file)) : failed(`Link to a file in ${ctx.repository} (a …/blob/… link), not a folder or page.`);
+  }
   return { state: 'linked', detail: `Link to ${new URL(evidence).hostname}. LaunchPad cannot check what is behind it.` };
 }
 
@@ -138,6 +141,11 @@ async function verifyApproval(ctx: VerifyContext, gate: CatalogGate, evidence: s
   const pr = await ctx.github.pull(ctx.repository, number);
   if (!pr.merged) return failed(`Pull request #${number} is not merged.`);
 
+  // The approver must have seen the claim: the pull request itself marks this gate as done (or skipped).
+  if (!(await claimsGate(ctx, gate.id, pr.base.sha, pr.head.sha))) {
+    return failed(`#${number} does not mark "${gate.id}" as done in ${ctx.manifestPath}, so approving it did not approve this gate.`);
+  }
+
   const commits = await ctx.github.pullCommits(ctx.repository, number);
   if (commits.length < pr.commits) return failed(`Pull request #${number} is too large to check who wrote it.`);
   const contributors = new Set<string>();
@@ -146,6 +154,10 @@ async function verifyApproval(ctx: VerifyContext, gate: CatalogGate, evidence: s
     if (!c.author) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} is not linked to a GitHub account, so its author is unknown.`);
     contributors.add(c.author.login.toLowerCase());
     if (c.committer) contributors.add(c.committer.login.toLowerCase());
+    for (const coAuthor of coAuthors(c.commit?.message ?? '')) {
+      if (!coAuthor.login) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} credits a co-author (${coAuthor.name}) who cannot be matched to a GitHub account.`);
+      contributors.add(coAuthor.login.toLowerCase());
+    }
   }
 
   // A person's latest decision wins; plain comments do not change it.
@@ -166,6 +178,29 @@ async function verifyApproval(ctx: VerifyContext, gate: CatalogGate, evidence: s
 
   const by = current[1].login;
   return (await reopened(ctx, gate, pr.head.sha, [])) ?? verified(`Approved by ${by} in #${number}, at ${pr.head.sha.slice(0, 7)}.`);
+}
+
+/** GitHub's private addresses contain the account name: 123+name@users.noreply.github.com. */
+const NOREPLY = /^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com$/i;
+
+function coAuthors(message: string): { name: string; login: string | undefined }[] {
+  return [...message.matchAll(/^co-authored-by:\s*(.*?)\s*<([^>]*)>\s*$/gim)].map(([, name, email]) => ({
+    name: (name ?? '').slice(0, 80),
+    login: NOREPLY.exec((email ?? '').trim())?.[1],
+  }));
+}
+
+/** True when the gate's entry changed between the two commits and is claimed (complete or n/a) at the second. */
+async function claimsGate(ctx: VerifyContext, id: string, base: string, head: string): Promise<boolean> {
+  const entryAt = async (sha: string) => {
+    const text = await ctx.repo.readAt(sha, ctx.manifestPath);
+    const gates = text === undefined ? [] : ((parse(text) as Manifest | null)?.gates ?? []);
+    const entry = Array.isArray(gates) ? gates.find((g) => g?.id === id) : undefined;
+    return entry ? { status: entry.status, evidence: entry.evidence, reason: entry.reason } : undefined;
+  };
+  const after = await entryAt(head);
+  if (!after || (after.status !== 'complete' && after.status !== 'n/a')) return false;
+  return JSON.stringify(await entryAt(base)) !== JSON.stringify(after);
 }
 
 // --- Is the proof about this code? -----------------------------------------

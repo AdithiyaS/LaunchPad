@@ -34,8 +34,8 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 | Proof | What is accepted | What is checked |
 |---|---|---|
 | `automated` | A GitHub Actions run or workflow link, optionally with a `job` | It belongs to this repository, was not started by a pull request or fork, and finished as `success`. Skipped does not count. |
-| `approval` | A merged pull request | Someone in `spec.approvers` approved its final version, and that person did not open it or commit to it. |
-| `document` | A file in the repository, or another `https` link | The file exists and is not empty. Other links are accepted but shown as *linked*, because they cannot be checked. |
+| `approval` | A merged pull request that marks this gate as done (or skipped) | Someone in `spec.approvers` approved its final version, and did not open it, commit to it or co-author it. A pull request that does not change this gate's entry is refused, because approving it did not approve the claim. |
+| `document` | A file in the repository, or another `https` link | The file exists, is a regular file (not a folder or link) and is not empty. A link into the same repository must point at a file. Links elsewhere are accepted but shown as *linked*, because they cannot be checked. |
 
 | State | Meaning | Clears the gate |
 |---|---|---|

@@ -35062,10 +35062,21 @@ var GitRepo = class _GitRepo {
   async relative(path) {
     return (await this.git("ls-files", "--full-name", "--", resolve(path))).trim().split("\n")[0] ?? "";
   }
-  async hasPath(path) {
+  /**
+   * Folders, symbolic links and submodules do not count: "docs/" would otherwise prove any document.
+   * Paths are from the repository root; a leading "./" is allowed.
+   */
+  async hasFile(path) {
+    const wanted = path.replace(/^(\.\/)+/, "");
+    if (wanted === "" || wanted.endsWith("/")) return false;
     try {
-      const type = (await this.git("cat-file", "-t", `HEAD:${path}`)).trim();
-      return type === "tree" || Number(await this.git("cat-file", "-s", `HEAD:${path}`)) > 0;
+      const out = await this.git("ls-tree", "-z", "--full-tree", "-l", "HEAD", "--", `:(top,literal)${wanted}`);
+      const entries = out.split("\0").filter(Boolean).map((line) => {
+        const [meta, name] = line.split("	");
+        const [mode, type, , size] = (meta ?? "").split(/\s+/);
+        return { mode, type, size: Number(size), name };
+      });
+      return entries.some((e) => e.name === wanted && e.type === "blob" && (e.mode === "100644" || e.mode === "100755") && e.size > 0);
     } catch {
       return false;
     }
@@ -35464,11 +35475,13 @@ async function verifyGate(ctx, gate, entry) {
 }
 async function verifyDocument(ctx, evidence) {
   if (!evidence.startsWith("https://")) {
-    return await ctx.repo.hasPath(evidence) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
+    return await ctx.repo.hasFile(evidence) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
   }
   const link = githubPath(evidence, ctx.repository);
-  const file = link && /^blob\/[^/]+\/(.+)$/.exec(link)?.[1];
-  if (file) return verifyDocument(ctx, decodeURIComponent(file));
+  if (link !== void 0) {
+    const file = /^blob\/[^/]+\/([^?#]+)/.exec(link)?.[1];
+    return file ? verifyDocument(ctx, decodeURIComponent(file)) : failed(`Link to a file in ${ctx.repository} (a \u2026/blob/\u2026 link), not a folder or page.`);
+  }
   return { state: "linked", detail: `Link to ${new URL(evidence).hostname}. LaunchPad cannot check what is behind it.` };
 }
 async function verifyRun(ctx, gate, evidence, job) {
@@ -35521,6 +35534,9 @@ async function verifyApproval(ctx, gate, evidence) {
   if (approvers.size === 0) return failed("No approvers are listed in spec.approvers.");
   const pr = await ctx.github.pull(ctx.repository, number);
   if (!pr.merged) return failed(`Pull request #${number} is not merged.`);
+  if (!await claimsGate(ctx, gate.id, pr.base.sha, pr.head.sha)) {
+    return failed(`#${number} does not mark "${gate.id}" as done in ${ctx.manifestPath}, so approving it did not approve this gate.`);
+  }
   const commits = await ctx.github.pullCommits(ctx.repository, number);
   if (commits.length < pr.commits) return failed(`Pull request #${number} is too large to check who wrote it.`);
   const contributors = /* @__PURE__ */ new Set();
@@ -35529,6 +35545,10 @@ async function verifyApproval(ctx, gate, evidence) {
     if (!c.author) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} is not linked to a GitHub account, so its author is unknown.`);
     contributors.add(c.author.login.toLowerCase());
     if (c.committer) contributors.add(c.committer.login.toLowerCase());
+    for (const coAuthor of coAuthors(c.commit?.message ?? "")) {
+      if (!coAuthor.login) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} credits a co-author (${coAuthor.name}) who cannot be matched to a GitHub account.`);
+      contributors.add(coAuthor.login.toLowerCase());
+    }
   }
   const decisions = /* @__PURE__ */ new Map();
   for (const r of await ctx.github.reviews(ctx.repository, number)) {
@@ -35546,6 +35566,24 @@ async function verifyApproval(ctx, gate, evidence) {
   if (!current) return failed(`#${number} changed after it was approved.`);
   const by = current[1].login;
   return await reopened(ctx, gate, pr.head.sha, []) ?? verified(`Approved by ${by} in #${number}, at ${pr.head.sha.slice(0, 7)}.`);
+}
+var NOREPLY = /^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com$/i;
+function coAuthors(message) {
+  return [...message.matchAll(/^co-authored-by:\s*(.*?)\s*<([^>]*)>\s*$/gim)].map(([, name, email]) => ({
+    name: (name ?? "").slice(0, 80),
+    login: NOREPLY.exec((email ?? "").trim())?.[1]
+  }));
+}
+async function claimsGate(ctx, id, base, head) {
+  const entryAt = async (sha) => {
+    const text = await ctx.repo.readAt(sha, ctx.manifestPath);
+    const gates = text === void 0 ? [] : (0, import_yaml2.parse)(text)?.gates ?? [];
+    const entry = Array.isArray(gates) ? gates.find((g) => g?.id === id) : void 0;
+    return entry ? { status: entry.status, evidence: entry.evidence, reason: entry.reason } : void 0;
+  };
+  const after = await entryAt(head);
+  if (!after || after.status !== "complete" && after.status !== "n/a") return false;
+  return JSON.stringify(await entryAt(base)) !== JSON.stringify(after);
 }
 async function reopened(ctx, gate, sha, alsoWatch) {
   const at = sha.slice(0, 7);

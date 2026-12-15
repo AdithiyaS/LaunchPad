@@ -7,8 +7,8 @@ const SHA = /^[0-9a-f]{40}$/;
 
 /** What the verifier needs to know about the code being released. Implemented with the git CLI. */
 export interface Repo {
-  /** True when a non-empty file (or a folder) exists in the commit being released. */
-  hasPath(path: string): Promise<boolean>;
+  /** True when a regular, non-empty file exists at this path in the commit being released. */
+  hasFile(path: string): Promise<boolean>;
   /** Text of a file at a commit, or undefined when it does not exist there. */
   readAt(sha: string, path: string): Promise<string | undefined>;
   /** True when at least one file in the commit being released matches the globs. */
@@ -36,10 +36,21 @@ export class GitRepo implements Repo {
     return (await this.git('ls-files', '--full-name', '--', resolve(path))).trim().split('\n')[0] ?? '';
   }
 
-  async hasPath(path: string): Promise<boolean> {
+  /**
+   * Folders, symbolic links and submodules do not count: "docs/" would otherwise prove any document.
+   * Paths are from the repository root; a leading "./" is allowed.
+   */
+  async hasFile(path: string): Promise<boolean> {
+    const wanted = path.replace(/^(\.\/)+/, '');
+    if (wanted === '' || wanted.endsWith('/')) return false;
     try {
-      const type = (await this.git('cat-file', '-t', `HEAD:${path}`)).trim();
-      return type === 'tree' || Number(await this.git('cat-file', '-s', `HEAD:${path}`)) > 0;
+      const out = await this.git('ls-tree', '-z', '--full-tree', '-l', 'HEAD', '--', `:(top,literal)${wanted}`);
+      const entries = out.split('\0').filter(Boolean).map((line) => {
+        const [meta, name] = line.split('\t');
+        const [mode, type, , size] = (meta ?? '').split(/\s+/);
+        return { mode, type, size: Number(size), name };
+      });
+      return entries.some((e) => e.name === wanted && e.type === 'blob' && (e.mode === '100644' || e.mode === '100755') && e.size > 0);
     } catch {
       return false;
     }
