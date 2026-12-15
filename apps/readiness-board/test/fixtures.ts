@@ -33,6 +33,10 @@ export const catalog: Catalog = {
     { id: 'ownership', title: 'Ownership' },
     { id: 'security', title: 'Security' },
   ],
+  gates: [
+    { id: 'app-scope', summary: 'Someone has written down what the app does.' },
+    { id: 'pen-test', summary: 'A security tester tried to break in.' },
+  ],
 };
 
 export const detail: AppDetail = {
@@ -54,7 +58,7 @@ export const detail: AppDetail = {
       blocking: [],
       errors: [],
       gates: [
-        { id: 'app-scope', title: 'Scope and ownership recorded', category: 'ownership', status: 'complete', outcome: 'satisfied', owner: 'platform-team', evidence: 'https://example.com/intake' },
+        { id: 'app-scope', title: 'Scope and ownership recorded', category: 'ownership', status: 'complete', outcome: 'satisfied', owner: 'platform-team', evidence: 'https://example.com/intake', proof: 'document', check: { state: 'verified', detail: 'apps/x exists in this release.' } },
       ],
     },
     {
@@ -64,7 +68,8 @@ export const detail: AppDetail = {
       errors: [{ code: 'LP004', gateId: 'load', message: 'Gate "load" is complete but links no evidence.' }],
       gates: [
         { id: 'app-scope', title: 'Scope and ownership recorded', category: 'ownership', status: 'complete', outcome: 'satisfied', owner: 'platform-team', evidence: 'javascript:alert(1)' },
-        { id: 'pen-test', title: 'Penetration test complete', category: 'security', status: 'complete', outcome: 'unsatisfied', check: { state: 'reopened', detail: 'src/auth/login.ts changed since this was proven at abc1234.' } },
+        { id: 'pen-test', title: 'Penetration test complete', category: 'security', status: 'complete', outcome: 'unsatisfied', proof: 'approval', owner: 'security-team', notes: 'Retest booked for Friday.', check: { state: 'reopened', detail: 'src/auth/login.ts changed since this was proven at abc1234.' } },
+        { id: 'repo-access', title: 'Repository protections and CODEOWNERS', category: 'ownership', status: 'complete', outcome: 'unsatisfied', proof: 'document', check: { state: 'unchecked', detail: 'Could not check: GitHub could not be reached.' } },
         { id: 'exposure-review', title: 'External exposure approved', category: 'security', status: 'not-started', outcome: 'not-applicable', reason: 'Applies only to public apps.' },
       ],
     },

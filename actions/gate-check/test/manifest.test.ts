@@ -44,3 +44,23 @@ describe('parseManifest', () => {
     expect(() => parseManifest(valid.replace('https://github.com/example/sample-app', 'not a url'))).toThrow(ManifestError);
   });
 });
+
+describe('gate catalog', () => {
+  it('explains every gate in one plain sentence', async () => {
+    const { catalog } = await import('../src/manifest.js');
+    for (const gate of catalog.gates) {
+      expect(gate.summary, gate.id).toMatch(/^[A-Z].{20,160}\.$/);
+    }
+  });
+});
+
+describe('gate catalog file', () => {
+  it('has no duplicate keys, which JSON parsers would silently drop', async () => {
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(new URL('../../../spec/gate-catalog.json', import.meta.url), 'utf8');
+    for (const object of text.match(/\{[^{}]*\}/g) ?? []) {
+      const keys = [...object.matchAll(/"([^"]+)"\s*:/g)].map((m) => m[1]);
+      expect(new Set(keys).size, object.slice(0, 80)).toBe(keys.length);
+    }
+  });
+});

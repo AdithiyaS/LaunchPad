@@ -32,3 +32,32 @@ describe('escaping', () => {
     expect(safeUrl('https://ci.example.com/run/(1)')).toBe('https://ci.example.com/run/(1%29');
   });
 });
+
+describe('what blocks this release', () => {
+  const gates = [
+    { id: 'container', status: 'complete' as const, evidence: 'https://github.com/o/r/actions/runs/1' },
+    { id: 'repo-access', status: 'in-progress' as const, owner: 'platform-team', notes: 'Branch protection | is off.' },
+    { id: 'identity', status: 'complete' as const, evidence: 'lol trust me' },
+  ];
+  const checks = [{ gateId: 'container', state: 'reopened' as const, detail: 'src/app.ts changed since this was proven at abc1234.' }];
+  const result = evaluate(catalog, { ...manifest.spec, gates, checks }, 'testing');
+  const md = renderMarkdown(manifest, result, catalog);
+  const section = md.slice(md.indexOf('### What blocks this release'), md.indexOf('### Manifest errors'));
+
+  it('comes before the tables and lists every blocking gate once', () => {
+    expect(md.indexOf('### What blocks this release')).toBeLessThan(md.indexOf('### Ownership'));
+    expect(section.match(/^1\. /gm)).toHaveLength(result.blocking.length);
+  });
+
+  it('gives the most specific reason and what would clear it', () => {
+    expect(section).toContain('**Reproducible, hardened container**: src/app.ts changed since this was proven at abc1234. _Needs a passing pipeline run');
+    expect(section).toContain('(platform-team): In progress. Note: Branch protection \\| is off.');
+    expect(section).toContain('must be an https link or a file path in the repository.');
+    expect(section).toContain('Not started. _Needs a file in the repository');
+  });
+
+  it('is left out when nothing blocks', () => {
+    const ready = { ...result, ready: true, blocking: [], errors: [], gates: result.gates.map((g) => ({ ...g, outcome: 'satisfied' as const })) };
+    expect(renderMarkdown(manifest, ready, catalog)).not.toContain('What blocks');
+  });
+});

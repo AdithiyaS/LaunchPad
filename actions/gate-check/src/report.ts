@@ -1,3 +1,4 @@
+import { whatClears, whyBlocked } from './explain.js';
 import type { Catalog, EvaluationResult, GateResult, Manifest } from './types.js';
 
 const ICON: Record<GateResult['outcome'], string> = {
@@ -15,6 +16,17 @@ export function renderMarkdown(manifest: Manifest, result: EvaluationResult, cat
   lines.push(`**${verdict}** · ${count(result, 'satisfied')} satisfied · ${count(result, 'not-applicable')} not applicable · ${result.blocking.length} blocking`);
   lines.push('');
 
+  const blockers = result.gates.filter((g) => g.outcome === 'unsatisfied');
+  if (blockers.length > 0) {
+    lines.push('### What blocks this release');
+    for (const g of blockers) {
+      const owner = g.owner ? ` (${esc(g.owner)})` : '';
+      const note = g.notes ? ` Note: ${esc(g.notes)}` : '';
+      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? '')}${note} _${whatClears(g.proof)}_`);
+    }
+    lines.push('');
+  }
+
   if (result.errors.length > 0) {
     lines.push('### Manifest errors');
     for (const e of result.errors) lines.push(`- \`${e.code}\` ${esc(e.message)}`);
@@ -29,7 +41,7 @@ export function renderMarkdown(manifest: Manifest, result: EvaluationResult, cat
     lines.push('|---|---|---|---|---|');
     for (const g of gates) {
       const link = g.evidence && safeUrl(g.evidence) !== '#' ? `[link](${safeUrl(g.evidence)})` : esc(g.evidence ?? '');
-      const proof = [link, esc(g.reason ?? ''), esc(g.check?.detail ?? '')].filter(Boolean).join(' · ');
+      const proof = [link, esc(g.reason ?? ''), esc(g.check?.detail ?? ''), esc(g.notes ?? '')].filter(Boolean).join(' · ');
       lines.push(`| ${ICON[g.outcome]} | ${esc(g.title)} | ${g.status} | ${esc(g.owner ?? '')} | ${proof} |`);
     }
     lines.push('');

@@ -1,31 +1,52 @@
-# LaunchPad — production readiness as code
+# LaunchPad
 
-Most teams track "is this ready for production?" in a spreadsheet. LaunchPad turns that checklist into a **deploy gate**: every release must prove each requirement — tests, scans, load tests, security sign-off, observability, rollback — with an **owner** and **evidence**, or it does not reach production.
+**A release checklist can be green and still be wrong, because the code changed after someone signed off.**
 
-It is git-native, stack-agnostic, and built to plug into tools teams already use (GitHub Actions, Azure, Kubernetes, Datadog).
+LaunchPad turns a production-readiness checklist into a deploy gate that checks its own proof. Each item (tests, scans, security review, runbook, rollback plan) needs evidence that LaunchPad confirms with GitHub, and each proof is tied to the version of the code it was made for. When the files behind a proof change, that item reopens and the release is blocked until it is proven again.
+
+> Early release. It gates this repository's own two apps. See [what it cannot prove](docs/LIMITS.md) before relying on it.
 
 ![Readiness Board](docs/images/board-desktop.png)
+
+## The problem
+
+A team signs off a pen test, then a fix lands in the login code. The checklist still says ✅. Most checklists record *that* someone said yes, not *what code* they said yes to.
+
+LaunchPad asks three questions for every item, every time the pipeline runs:
+
+1. **Is there real proof?** "Done" or a free-text note is refused. A link must be a real GitHub run, an approved pull request or a file in the repository.
+2. **Did someone independent sign off?** Approvals must come from a listed approver who did not write the change.
+3. **Is the proof still about this code?** If files the item depends on changed since it was proven, it reopens and names the file. Unrelated changes reopen nothing.
+
+Example from a gate report:
+
+```text
+What blocks this release
+1. Penetration test complete (security-team): src/auth/login.ts changed since this was proven at abc1234.
+   Needs sign-off on a merged pull request from an approver who did not write the change.
+```
+
+Try it in one minute with [`scripts/demo.sh`](docs/DEMO.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  M[launchpad.yaml<br/>owner · runtime · gates + evidence] --> B[reusable-build<br/>test · Trivy · SBOM · push by digest]
-  B --> G1{gate-check<br/>testing}
-  G1 -- ready --> T[Deploy to testing<br/>Helm --atomic]
-  G1 -- not ready --> X[Blocked ⛔]
-  T --> A[Approval<br/>GitHub environment]
-  A --> G2{gate-check<br/>production}
-  G2 -- ready --> P[Promote the SAME digest<br/>to production]
-  G2 -- not ready --> X
-  G1 & G2 -. publish .-> R[Readiness API] --> RB[Readiness Board]
+  M[launchpad.yaml<br/>owner · areas · approvers · gates + evidence] --> V{gate-check<br/>asks GitHub and Git}
+  V -- every item proven for this code --> D[Deploy]
+  V -- missing, failed or reopened --> X[Blocked, with the reason ⛔]
+  V -. publish .-> R[Readiness API] --> B[Readiness Board]
 ```
 
-1. **Each app declares a contract** — `launchpad.yaml`: who owns it, how it runs, and the status + evidence of every gate. ([schema](spec/launchpad.schema.json))
-2. **A shared gate catalog** defines the gates, their categories, which environments require them, and when they apply (e.g. pen testing only for public apps). ([catalog](spec/gate-catalog.json))
-3. **The gate-check Action** evaluates the manifest in the pipeline and **blocks the deploy** unless every required gate has proof that holds **for the code being released**. It asks GitHub whether the run really passed and who really approved, and it reopens a gate when the files behind it change. ([rules and limits](spec/README.md#checking-the-proof))
-4. **One reusable workflow, one Helm chart, one Terraform module** onboard any app. Apps differ only in values.
-5. **The Readiness Board** shows every app, every gate, and what is blocking — the same decision the pipeline makes, because both implementations pass the same [shared test vectors](spec/test-vectors/evaluation.json).
+1. **Each app declares its checklist** in `launchpad.yaml`: owner, which files are code, security and infrastructure, who may approve, and the status and evidence of each item. ([schema](spec/launchpad.schema.json))
+2. **A shared catalog** defines 23 items, which environments need them, what kind of proof each needs, and which kinds of change reopen it. ([catalog](spec/gate-catalog.json))
+3. **The gate-check Action** checks every claim with GitHub and Git, and blocks the deploy unless each required item has proof that holds for the code being released. ([rules](spec/README.md#checking-the-proof))
+4. **The Readiness Board** shows every app, what blocks it and why, in plain words. It makes the same decision as the pipeline, because both pass the same [shared test vectors](spec/test-vectors/evaluation.json).
+5. **A reference deploy kit** (one reusable workflow, Helm chart and Terraform module) onboards containerized apps. Apps differ only in values.
+
+## Works with
+
+Any app whose code lives on GitHub and builds in GitHub Actions; the gate needs only Git and the GitHub API. The deploy kit targets containers on Kubernetes. Other CI systems are planned.
 
 ## What's in the repo
 
@@ -41,15 +62,14 @@ flowchart LR
 | [`tests/k6/`](tests/k6) | Load and stress tests that produce evidence for the `load` and `stress` gates |
 | [`docs/`](docs) | Architecture, runbook, onboarding guide, design decisions, landscape, AI workflow |
 
-## Proven stacks
+## Stacks in this repository
 
-The kit only needs a Dockerfile and a `launchpad.yaml`. Each row is an app onboarded through the same workflow and chart.
+The kit only needs a Dockerfile and a `launchpad.yaml`. Each row is an app built, scanned and gate-checked by the same workflow.
 
 | Stack | App | Notes |
 |---|---|---|
 | Java 21 · Spring Boot | [readiness-api](apps/readiness-api) | APM via Datadog library injection |
 | TypeScript · React · nginx | [readiness-board](apps/readiness-board) | Static site; RUM in the browser |
-| .NET 8 | _planned_ | Same workflow, `toolchain: dotnet` |
 
 ## Quick start (local, no cloud)
 
@@ -60,11 +80,13 @@ make publish-local                  # check the sample manifests and publish the
 make check-manifests                # see which environments each app is ready for
 ```
 
-Check a manifest before you push:
+Check a manifest before you push (from a clone of the repository):
 
 ```bash
 node actions/gate-check/dist/cli.js apps/readiness-api/launchpad.yaml production
 ```
+
+The board opens on the first app. Link straight to one with `http://localhost:5173/#app=readiness-api`.
 
 ## Deploy to Azure
 
@@ -80,15 +102,19 @@ Five steps: [docs/ONBOARD-A-NEW-APP.md](docs/ONBOARD-A-NEW-APP.md).
 
 | Component | Tests |
 |---|---|
-| gate-check Action | 81 tests (shared vectors, evidence checks against a real Git repository, forged and stale evidence, schema, report escaping, publish); coverage gate ≥ 90% lines |
-| Readiness API | 60 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
-| Readiness Board | 18 tests: API client, link safety, components, loading / error / retry flows; coverage gate ≥ 85% lines |
+| gate-check Action | 98 tests: shared vectors, evidence checks against a real Git repository, forged, stale and borrowed evidence, self-approval, schema, report escaping, publish; coverage gate ≥ 90% lines |
+| Readiness API | 64 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
+| Readiness Board | 41 tests: API client, link safety, blockers and plain-language results, shared wording with the gate report, deep links, loading / error / retry flows; coverage gate ≥ 85% lines |
 
 Supply chain: actions pinned to commit SHAs, base images pinned to digests (Renovate), SBOM + provenance on every image, Trivy on every change. CodeQL is configured and starts when the repository is public.
 
+## Limits
+
+LaunchPad confirms that proof exists and is current. It cannot judge whether the work was good, and it relies on GitHub's branch protection. The full list: [docs/LIMITS.md](docs/LIMITS.md).
+
 ## Related work
 
-LaunchPad complements commercial tools rather than replacing them — see [docs/LANDSCAPE.md](docs/LANDSCAPE.md).
+Readiness scorecards, evidence platforms and other open-source readiness checks already exist, and LaunchPad borrows ideas from several. I built it around a gap I noticed: reopening individual sign-offs when the files behind them change. See [docs/LANDSCAPE.md](docs/LANDSCAPE.md).
 
 ## License
 

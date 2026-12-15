@@ -10,6 +10,8 @@
   --blocked: #b42318;
   --blocked-bg: #fbebeb;
   --neutral-bg: #f0efec;
+  --warn: #9a5b00;
+  --warn-bg: #fdf1dc;
   --radius: 10px;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -29,6 +31,8 @@
     --blocked: #ff7b72;
     --blocked-bg: #3a1716;
     --neutral-bg: #232733;
+    --warn: #f0b45b;
+    --warn-bg: #3a2a10;
   }
 }
 
@@ -112,3 +116,28 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .pill--satisfied { background: var(--ready-bg); color: var(--ready); }
 .pill--unsatisfied { background: var(--blocked-bg); color: var(--blocked); }
 .pill--not-applicable { background: var(--neutral-bg); color: var(--muted); }
+
+.pill--reopened, .pill--not-checked, .pill--not-checkable { background: var(--warn-bg); color: var(--warn); }
+.pill--linked { background: var(--neutral-bg); color: var(--ready); }
+.gate__summary, .gate__notes, .blockers__clears, .blockers__owner { color: var(--muted); font-size: 0.85em; }
+.gate__summary { margin-top: 2px; }
+.gate:target { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.blockers { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 12px 0; }
+.blockers h3 { margin: 4px 0 8px; font-size: 0.95rem; }
+.blockers ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.blockers__title { font-weight: 600; }
+
+.legend { margin: 8px 0 4px; font-size: 0.9rem; }
+.legend summary { cursor: pointer; color: var(--accent); }
+.legend dl { display: grid; gap: 4px; margin: 8px 0 0; }
+.legend dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 8px; }
+.legend dt { font-weight: 600; }
+.legend dd { margin: 0; color: var(--muted); }
+@media (max-width: 600px) { .legend dl div { grid-template-columns: 1fr; } }
+
+/* Long file names in reasons must wrap, or they widen the page on phones. */
+.layout > * { min-width: 0; }
+.blockers li, .verdict, .errors li { overflow-wrap: anywhere; }
+.app-card__badges { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.badge__head { flex-wrap: wrap; }

@@ -31,6 +31,7 @@ export interface GateResult {
   owner?: string;
   evidence?: string;
   reason?: string;
+  notes?: string;
   proof?: 'automated' | 'approval' | 'document';
   check?: { state: 'verified' | 'linked' | 'reopened' | 'failed' | 'unchecked'; detail: string };
 }
@@ -67,4 +68,6 @@ export interface AppDetail {
 export interface Catalog {
   version: number;
   categories: { id: string; title: string }[];
+  /** Older API versions did not send gates. */
+  gates?: { id: string; summary?: string }[];
 }

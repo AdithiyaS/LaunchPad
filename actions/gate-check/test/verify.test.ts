@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -63,9 +63,9 @@ class Sandbox {
 class FakeGitHub implements GitHub {
   runs: WorkflowRun[] = [];
   jobList: Job[] = [];
-  pr: PullRequest = { merged: true, commits: 1, user: { login: 'alex' }, head: { sha: '' } };
+  pr: PullRequest = { merged: true, commits: 1, user: { login: 'alex' }, head: { sha: '' }, base: { sha: '' } };
   reviewList: Review[] = [];
-  commits: PullCommit[] = [{ sha: 'c'.repeat(40), author: { login: 'alex' }, committer: { login: 'web-flow' } }];
+  commits: PullCommit[] = [{ sha: 'c'.repeat(40), commit: { message: 'Mark the pen test done' }, author: { login: 'alex' }, committer: { login: 'web-flow' } }];
   run = async (_: string, id: number) => {
     const run = this.runs.find((r) => r.id === id);
     if (!run) throw new Error('GitHub could not find it (or the token may not read it)');
@@ -172,8 +172,12 @@ describe('automated gates', () => {
 describe('human gates', () => {
   const PR = `${LINK}/pull/7`;
   const pen = { id: 'pen-test', evidence: PR };
+  const skipLoad = { id: 'load', status: 'n/a' as const, reason: 'low traffic', evidence: PR };
   let sha: string;
   beforeEach(() => {
+    // Pull request #7 marks the pen test done and skips the load test; sam approved its final version.
+    hub.pr.base.sha = box.commit();
+    box.manifest.gates = [{ status: 'complete', ...pen }, skipLoad];
     sha = box.commit();
     hub.pr.head.sha = sha;
     hub.reviewList = [approval(sha)];
@@ -206,18 +210,25 @@ describe('human gates', () => {
     expect((await check(pen)).state).toBe('reopened');
   });
 
+  it('name both the old and the new file when security code is renamed within its area', async () => {
+    box.git('mv', 'src/auth/login.ts', 'src/auth/session.ts');
+    const result = await check(pen);
+    expect(result.state).toBe('reopened');
+    expect(result.detail).toMatch(/^src\/auth\/login\.ts and 1 more changed/);
+  });
+
   it('refuse self-approval by the author or by anyone who pushed to it', async () => {
     hub.reviewList = [approval(sha, { user: { login: 'alex', type: 'User' } })];
     box.manifest.spec.approvers = ['alex'];
     expect((await check(pen)).detail).toMatch(/contributed to it/);
     hub.reviewList = [approval(sha)];
     box.manifest.spec.approvers = ['sam'];
-    hub.commits.push({ sha: 'd'.repeat(40), author: { login: 'Sam' }, committer: null });
+    hub.commits.push({ sha: 'd'.repeat(40), commit: { message: 'x' }, author: { login: 'Sam' }, committer: null });
     expect((await check(pen)).detail).toMatch(/contributed to it/);
   });
 
   it('refuse a commit whose author is unknown', async () => {
-    hub.commits = [{ sha: 'd'.repeat(40), author: null, committer: null }];
+    hub.commits = [{ sha: 'd'.repeat(40), commit: { message: 'x' }, author: null, committer: null }];
     expect((await check(pen)).detail).toMatch(/author is unknown/);
   });
 
@@ -248,7 +259,31 @@ describe('human gates', () => {
 
   it('need the same sign-off to skip a gate as to complete it', async () => {
     expect((await check({ id: 'pen-test', status: 'n/a', reason: 'not needed' })).state).toBe('failed');
-    expect((await check({ id: 'load', status: 'n/a', reason: 'low traffic', evidence: PR })).state).toBe('verified');
+    expect((await check(skipLoad)).state).toBe('verified');
+  });
+
+  it('refuse an approval of a pull request that did not claim this gate', async () => {
+    expect(await check({ id: 'release-approval', evidence: PR })).toMatchObject({ state: 'failed', detail: expect.stringContaining('does not mark "release-approval" as done') });
+    hub.pr.base.sha = sha; // the claim was already there before #7, so #7 did not make it
+    expect((await check(pen)).state).toBe('failed');
+  });
+
+  it('refuse a pull request that only touched the notes of a claimed gate', async () => {
+    box.manifest.gates = [{ status: 'complete', ...pen }];
+    hub.pr.base.sha = box.commit();
+    box.manifest.gates = [{ status: 'complete', ...pen, notes: 'reworded' }];
+    hub.pr.head.sha = box.commit();
+    hub.reviewList = [approval(hub.pr.head.sha)];
+    expect((await check(pen)).state).toBe('failed');
+  });
+
+  it('count co-authors as contributors, and refuse co-authors who cannot be identified', async () => {
+    hub.commits[0]!.commit.message = 'Fix\n\nCo-authored-by: Sam Smith <12345+Sam@users.noreply.github.com>';
+    expect((await check(pen)).detail).toMatch(/contributed to it/);
+    hub.commits[0]!.commit.message = 'Fix\n\nco-authored-by: Someone <someone@example.com>';
+    expect((await check(pen)).detail).toMatch(/co-author \(Someone\) who cannot be matched/);
+    hub.commits[0]!.commit.message = 'Fix\n\nCo-authored-by: Pat <pat@users.noreply.github.com>';
+    expect((await check(pen)).state).toBe('verified');
   });
 });
 
@@ -259,6 +294,17 @@ describe('documents', () => {
     expect((await check({ id: 'runbook', evidence: 'docs/MISSING.md' })).state).toBe('failed');
     expect((await check({ id: 'runbook', evidence: 'docs/EMPTY.md' })).state).toBe('failed');
     expect((await check({ id: 'runbook', evidence: 'https://wiki.example.com/runbook' })).state).toBe('linked');
+  });
+
+  it('accept only a real file, never a folder, link or submodule', async () => {
+    symlinkSync('RUNBOOK.md', join(box.dir, 'docs/LINK.md'));
+    box.git('add', '-A');
+    box.git('update-index', '--add', '--cacheinfo', `160000,${box.git('rev-parse', 'HEAD')},vendor/lib`);
+    box.commit();
+    expect((await check({ id: 'runbook', evidence: './docs/RUNBOOK.md' })).state).toBe('verified');
+    for (const evidence of ['docs', 'docs/', 'src', '.', './', 'docs/RUNBOOK.md/', 'docs/LINK.md', 'vendor/lib', `${LINK}/tree/main/docs`, `${LINK}/blob/main/docs`, LINK, `${LINK}/`, `${LINK}/blob/main/docs/`, `${LINK}/blob/main/`]) {
+      expect((await check({ id: 'runbook', evidence })).state, evidence).toBe('failed');
+    }
   });
 });
 

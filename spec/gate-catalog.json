@@ -12,35 +12,35 @@
     { "id": "post-release", "title": "Post-release" }
   ],
   "gates": [
-    { "id": "app-scope", "category": "ownership", "title": "Scope and ownership recorded", "requiredFor": ["testing", "production"], "proof": "document" },
-    { "id": "repo-access", "category": "ownership", "title": "Repository protections and CODEOWNERS", "requiredFor": ["testing", "production"], "proof": "document" },
-    { "id": "architecture", "category": "ownership", "title": "Architecture diagram reviewed", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["infrastructure"] },
+    { "id": "app-scope", "category": "ownership", "title": "Scope and ownership recorded", "summary": "Someone has written down what the app does, who owns it and who supports it.", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "repo-access", "category": "ownership", "title": "Repository protections and CODEOWNERS", "summary": "The repository says who must review changes, and GitHub enforces it.", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "architecture", "category": "ownership", "title": "Architecture diagram reviewed", "summary": "A diagram of how the app fits together has been reviewed by someone other than its author.", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["infrastructure"] },
 
-    { "id": "dependencies", "category": "infrastructure", "title": "Dependencies inventoried and reachable", "requiredFor": ["testing", "production"], "proof": "document" },
-    { "id": "data-store", "category": "infrastructure", "title": "Database, backup and retention agreed", "requiredFor": ["production"], "proof": "document" },
-    { "id": "environments", "category": "infrastructure", "title": "Environments provisioned and isolated", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
-    { "id": "identity", "category": "infrastructure", "title": "Workload identity with least privilege", "requiredFor": ["testing", "production"], "proof": "document" },
-    { "id": "secrets-config", "category": "infrastructure", "title": "Secrets and configuration externalized", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "dependencies", "category": "infrastructure", "title": "Dependencies inventoried and reachable", "summary": "Every service the app relies on is listed, and the app can reach it.", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "data-store", "category": "infrastructure", "title": "Database, backup and retention agreed", "summary": "The database has backups, and how long data is kept has been agreed.", "requiredFor": ["production"], "proof": "document" },
+    { "id": "environments", "category": "infrastructure", "title": "Environments provisioned and isolated", "summary": "Separate environments exist, and a pipeline run proves they were built.", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
+    { "id": "identity", "category": "infrastructure", "title": "Workload identity with least privilege", "summary": "The app signs in to the cloud with its own identity, holding only the access it needs.", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "secrets-config", "category": "infrastructure", "title": "Secrets and configuration externalized", "summary": "Passwords and settings live outside the code and are injected when the app starts.", "requiredFor": ["testing", "production"], "proof": "document" },
 
-    { "id": "container", "category": "build", "title": "Reproducible, hardened container", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
-    { "id": "pipeline", "category": "build", "title": "Reusable pipeline and deployment config", "requiredFor": ["testing", "production"], "proof": "document" },
-    { "id": "preflight", "category": "build", "title": "Deployment preflight passes", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
+    { "id": "container", "category": "build", "title": "Reproducible, hardened container", "summary": "The app builds into a container image that passes a security scan.", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "pipeline", "category": "build", "title": "Reusable pipeline and deployment config", "summary": "Builds and deployments run from a shared, reviewed pipeline, not from someone's laptop.", "requiredFor": ["testing", "production"], "proof": "document" },
+    { "id": "preflight", "category": "build", "title": "Deployment preflight passes", "summary": "A dry run of the deployment succeeds before the real one.", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["infrastructure"] },
 
-    { "id": "static-analysis", "category": "security", "title": "Static analysis and image scan clear", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
-    { "id": "exposure-review", "category": "security", "title": "External exposure approved", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security", "infrastructure"], "appliesWhen": { "exposure": "public" } },
-    { "id": "pen-test", "category": "security", "title": "Penetration test complete", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security"], "appliesWhen": { "exposure": "public" } },
+    { "id": "static-analysis", "category": "security", "title": "Static analysis and image scan clear", "summary": "Automated scans of the code and image find no serious problems.", "requiredFor": ["testing", "production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "exposure-review", "category": "security", "title": "External exposure approved", "summary": "Someone has approved putting the app on the public internet.", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security", "infrastructure"], "appliesWhen": { "exposure": "public" } },
+    { "id": "pen-test", "category": "security", "title": "Penetration test complete", "summary": "A security tester tried to break in, and the findings were dealt with.", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["security"], "appliesWhen": { "exposure": "public" } },
 
-    { "id": "telemetry", "category": "observability", "title": "Logs, metrics and traces correlated", "requiredFor": ["production"], "proof": "document" },
-    { "id": "alerting", "category": "observability", "title": "Dashboards, monitors and alert routing", "requiredFor": ["production"], "proof": "document" },
-    { "id": "catalog-entry", "category": "observability", "title": "Service catalog entry validated", "requiredFor": ["production"], "proof": "document" },
+    { "id": "telemetry", "category": "observability", "title": "Logs, metrics and traces correlated", "summary": "Logs, metrics and traces are collected and can be followed from one to another.", "requiredFor": ["production"], "proof": "document" },
+    { "id": "alerting", "category": "observability", "title": "Dashboards, monitors and alert routing", "summary": "Dashboards and alerts exist, and alerts reach the people on call.", "requiredFor": ["production"], "proof": "document" },
+    { "id": "catalog-entry", "category": "observability", "title": "Service catalog entry validated", "summary": "The app is registered in the service catalog with correct details.", "requiredFor": ["production"], "proof": "document" },
 
-    { "id": "functional", "category": "testing", "title": "Functional and acceptance tests pass", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
-    { "id": "load", "category": "testing", "title": "Load test meets agreed targets", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
-    { "id": "stress", "category": "testing", "title": "Stress limits documented", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "functional", "category": "testing", "title": "Functional and acceptance tests pass", "summary": "The automated tests pass for the code being released.", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "load", "category": "testing", "title": "Load test meets agreed targets", "summary": "The app handles the expected traffic within agreed response times.", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
+    { "id": "stress", "category": "testing", "title": "Stress limits documented", "summary": "The point at which the app breaks under load is known and written down.", "requiredFor": ["production"], "proof": "automated", "reopensOn": ["code"] },
 
-    { "id": "runbook", "category": "release", "title": "Runbook and support handoff", "requiredFor": ["production"], "proof": "document" },
-    { "id": "release-approval", "category": "release", "title": "Release approved with rollback plan", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["code", "security", "infrastructure"] },
+    { "id": "runbook", "category": "release", "title": "Runbook and support handoff", "summary": "There is a written guide for running and fixing the app, and support has accepted it.", "requiredFor": ["production"], "proof": "document" },
+    { "id": "release-approval", "category": "release", "title": "Release approved with rollback plan", "summary": "Someone other than the author approved the release and the plan to roll it back.", "requiredFor": ["production"], "proof": "approval", "reopensOn": ["code", "security", "infrastructure"] },
 
-    { "id": "post-release", "category": "post-release", "title": "Observation window passed", "requiredFor": [], "proof": "document" }
+    { "id": "post-release", "category": "post-release", "title": "Observation window passed", "summary": "After release, someone checked that the app behaves as expected.", "requiredFor": [], "proof": "document" }
   ]
 }

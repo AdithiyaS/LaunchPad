@@ -34,8 +34,8 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 | Proof | What is accepted | What is checked |
 |---|---|---|
 | `automated` | A GitHub Actions run or workflow link, optionally with a `job` | It belongs to this repository, was not started by a pull request or fork, and finished as `success`. Skipped does not count. |
-| `approval` | A merged pull request | Someone in `spec.approvers` approved its final version, and that person did not open it or commit to it. |
-| `document` | A file in the repository, or another `https` link | The file exists and is not empty. Other links are accepted but shown as *linked*, because they cannot be checked. |
+| `approval` | A merged pull request that marks this gate as done (or skipped) | Someone in `spec.approvers` approved its final version, and did not open it, commit to it or co-author it. A pull request that does not change this gate's entry is refused, because approving it did not approve the claim. |
+| `document` | A file in the repository, or another `https` link | The file exists, is a regular file (not a folder or link) and is not empty. A link into the same repository must point at a file. Links elsewhere are accepted but shown as *linked*, because they cannot be checked. |
 
 | State | Meaning | Clears the gate |
 |---|---|---|
@@ -47,14 +47,13 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 
 **Reopening.** A gate's `reopensOn` names the areas it depends on, and `spec.areas` in the manifest says which files are in each area. If any of those files differ between the proven commit and the release, the gate reopens. An area that is not described covers the whole repository. Changing `spec` in the manifest also reopens gates; changing gate statuses does not. Automated gates also reopen when a workflow file changes.
 
+**Conflicting reports.** If more than one check arrives for the same gate, none of them counts and the gate stays closed.
+
 **Not applicable.** A `document` gate needs only a reason. Skipping an `automated` or `approval` gate needs a reason and the same sign-off as an `approval` gate.
 
 ## What this does not prove
 
-- That a test is meaningful, or that a linked run is the right kind of test. The report names the workflow and job so a reviewer can see it.
-- That a document is accurate, or that an approver did a good job.
-- That `exposure`, `areas` and `approvers` are honest. They live in the same repository as the code, so protect the manifest with CODEOWNERS and branch protection.
-- Anything, if people can edit the workflow or push to `main` without review. LaunchPad relies on GitHub's own protections for that.
+Whether the work was good, whether a linked run is the right kind of test, and whether the manifest is honest. The full list is in [docs/LIMITS.md](../docs/LIMITS.md).
 
 ## Why a shared catalog and shared vectors
 

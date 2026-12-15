@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { safeHref } from '../api';
-import type { AppDetail, Catalog, GateResult } from '../types';
-
-const OUTCOME_LABEL: Record<GateResult['outcome'], string> = {
-  satisfied: 'Cleared',
-  'not-applicable': 'Not applicable',
-  unsatisfied: 'Blocking',
-};
+import { LEGEND, resultLabel, whatClears, whyBlocked } from '../explain';
+import type { AppDetail, Catalog, EvaluationResult, GateResult } from '../types';
 
 interface Props {
   app: AppDetail;
@@ -18,6 +13,7 @@ export function AppDetailView({ app, catalog }: Props) {
   const evaluation = app.evaluations[envIndex] ?? app.evaluations[0];
   const runHref = safeHref(app.runUrl);
   const repoHref = safeHref(app.repository);
+  const summaries = new Map((catalog.gates ?? []).map((g) => [g.id, g.summary]));
 
   return (
     <section className="detail" aria-labelledby="detail-title">
@@ -77,6 +73,9 @@ export function AppDetailView({ app, catalog }: Props) {
             </div>
           )}
 
+          <Blockers evaluation={evaluation} />
+          <Legend />
+
           {catalog.categories.map((category) => {
             const gates = evaluation.gates.filter((g) => g.category === category.id);
             if (gates.length === 0) return null;
@@ -92,11 +91,11 @@ export function AppDetailView({ app, catalog }: Props) {
                     <col />
                   </colgroup>
                   <thead>
-                    <tr><th scope="col">Gate</th><th scope="col">Result</th><th scope="col">Status</th><th scope="col">Owner</th><th scope="col">Evidence</th></tr>
+                    <tr><th scope="col">Gate</th><th scope="col">Result</th><th scope="col">Status</th><th scope="col">Owner</th><th scope="col">Proof and what was checked</th></tr>
                   </thead>
                   <tbody>
                     {gates.map((g) => (
-                      <GateRow key={g.id} gate={g} />
+                      <GateRow key={g.id} gate={g} summary={summaries.get(g.id)} />
                     ))}
                   </tbody>
                 </table>
@@ -109,20 +108,62 @@ export function AppDetailView({ app, catalog }: Props) {
   );
 }
 
-function GateRow({ gate }: { gate: GateResult }) {
+function GateRow({ gate, summary }: { gate: GateResult; summary: string | undefined }) {
   const href = safeHref(gate.evidence);
+  const label = resultLabel(gate);
   return (
-    <tr className={`gate gate--${gate.outcome}`}>
-      <td>{gate.title}</td>
-      <td><span className={`pill pill--${gate.outcome}`}>{gate.check?.state === 'reopened' ? 'Reopened' : OUTCOME_LABEL[gate.outcome]}</span></td>
+    <tr id={`gate-${gate.id}`} className={`gate gate--${gate.outcome}`}>
+      <td>
+        {gate.title}
+        {summary && <div className="gate__summary">{summary}</div>}
+      </td>
+      <td><span className={`pill pill--${gate.outcome} pill--${label.toLowerCase().replace(/\s+/g, '-')}`}>{label}</span></td>
       <td>{gate.status}</td>
       <td>{gate.owner ?? '—'}</td>
       <td>
-        {href ? <a href={href} target="_blank" rel="noreferrer">evidence</a> : gate.evidence && <code>{gate.evidence}</code>}
+        {/* A checked file path is named in the check result; show it only once. */}
+        {href ? <a href={href} target="_blank" rel="noreferrer">evidence</a> : gate.evidence && !gate.check && <code>{gate.evidence}</code>}
         {gate.reason && <div>{gate.reason}</div>}
-        {gate.check && <div>{gate.check.detail}</div>}
-        {!gate.evidence && !gate.reason && !gate.check && '—'}
+        {gate.check && <div className="gate__check">{gate.check.detail}</div>}
+        {gate.notes && <div className="gate__notes">Note: {gate.notes}</div>}
+        {!gate.evidence && !gate.reason && !gate.check && !gate.notes && '—'}
       </td>
     </tr>
+  );
+}
+
+function Blockers({ evaluation }: { evaluation: EvaluationResult }) {
+  const blockers = evaluation.gates.filter((g) => g.outcome === 'unsatisfied');
+  if (blockers.length === 0) return null;
+  return (
+    <section className="blockers" aria-labelledby="blockers-title">
+      <h3 id="blockers-title">
+        What blocks {evaluation.environment} ({blockers.length})
+      </h3>
+      <ol>
+        {blockers.map((g) => (
+          <li key={g.id}>
+            <a href={`#gate-${g.id}`} className="blockers__title">{g.title}</a>
+            {g.owner && <span className="blockers__owner"> · {g.owner}</span>}
+            <div>{whyBlocked(g, evaluation.errors)}</div>
+            {g.notes && <div className="gate__notes">Note: {g.notes}</div>}
+            {whatClears(g.proof) && <div className="blockers__clears">{whatClears(g.proof)}</div>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Legend() {
+  return (
+    <details className="legend">
+      <summary>How to read this</summary>
+      <dl>
+        {LEGEND.map(([term, meaning]) => (
+          <div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>
+        ))}
+      </dl>
+    </details>
   );
 }

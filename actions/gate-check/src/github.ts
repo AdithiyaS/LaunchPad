@@ -20,6 +20,7 @@ export interface PullRequest {
   commits: number;
   user: { login: string } | null;
   head: { sha: string };
+  base: { sha: string };
 }
 
 export interface Review {
@@ -30,6 +31,7 @@ export interface Review {
 
 export interface PullCommit {
   sha: string;
+  commit: { message: string };
   author: { login: string } | null;
   committer: { login: string } | null;
 }

@@ -35062,10 +35062,21 @@ var GitRepo = class _GitRepo {
   async relative(path) {
     return (await this.git("ls-files", "--full-name", "--", resolve(path))).trim().split("\n")[0] ?? "";
   }
-  async hasPath(path) {
+  /**
+   * Folders, symbolic links and submodules do not count: "docs/" would otherwise prove any document.
+   * Paths are from the repository root; a leading "./" is allowed.
+   */
+  async hasFile(path) {
+    const wanted = path.replace(/^(\.\/)+/, "");
+    if (wanted === "" || wanted.endsWith("/")) return false;
     try {
-      const type = (await this.git("cat-file", "-t", `HEAD:${path}`)).trim();
-      return type === "tree" || Number(await this.git("cat-file", "-s", `HEAD:${path}`)) > 0;
+      const out = await this.git("ls-tree", "-z", "--full-tree", "-l", "HEAD", "--", `:(top,literal)${wanted}`);
+      const entries = out.split("\0").filter(Boolean).map((line) => {
+        const [meta, name] = line.split("	");
+        const [mode, type, , size] = (meta ?? "").split(/\s+/);
+        return { mode, type, size: Number(size), name };
+      });
+      return entries.some((e) => e.name === wanted && e.type === "blob" && (e.mode === "100644" || e.mode === "100755") && e.size > 0);
     } catch {
       return false;
     }
@@ -35278,29 +35289,29 @@ var gate_catalog_default = {
     { id: "post-release", title: "Post-release" }
   ],
   gates: [
-    { id: "app-scope", category: "ownership", title: "Scope and ownership recorded", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "repo-access", category: "ownership", title: "Repository protections and CODEOWNERS", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "architecture", category: "ownership", title: "Architecture diagram reviewed", requiredFor: ["production"], proof: "approval", reopensOn: ["infrastructure"] },
-    { id: "dependencies", category: "infrastructure", title: "Dependencies inventoried and reachable", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "data-store", category: "infrastructure", title: "Database, backup and retention agreed", requiredFor: ["production"], proof: "document" },
-    { id: "environments", category: "infrastructure", title: "Environments provisioned and isolated", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
-    { id: "identity", category: "infrastructure", title: "Workload identity with least privilege", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "secrets-config", category: "infrastructure", title: "Secrets and configuration externalized", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "container", category: "build", title: "Reproducible, hardened container", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
-    { id: "pipeline", category: "build", title: "Reusable pipeline and deployment config", requiredFor: ["testing", "production"], proof: "document" },
-    { id: "preflight", category: "build", title: "Deployment preflight passes", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
-    { id: "static-analysis", category: "security", title: "Static analysis and image scan clear", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
-    { id: "exposure-review", category: "security", title: "External exposure approved", requiredFor: ["production"], proof: "approval", reopensOn: ["security", "infrastructure"], appliesWhen: { exposure: "public" } },
-    { id: "pen-test", category: "security", title: "Penetration test complete", requiredFor: ["production"], proof: "approval", reopensOn: ["security"], appliesWhen: { exposure: "public" } },
-    { id: "telemetry", category: "observability", title: "Logs, metrics and traces correlated", requiredFor: ["production"], proof: "document" },
-    { id: "alerting", category: "observability", title: "Dashboards, monitors and alert routing", requiredFor: ["production"], proof: "document" },
-    { id: "catalog-entry", category: "observability", title: "Service catalog entry validated", requiredFor: ["production"], proof: "document" },
-    { id: "functional", category: "testing", title: "Functional and acceptance tests pass", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
-    { id: "load", category: "testing", title: "Load test meets agreed targets", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
-    { id: "stress", category: "testing", title: "Stress limits documented", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
-    { id: "runbook", category: "release", title: "Runbook and support handoff", requiredFor: ["production"], proof: "document" },
-    { id: "release-approval", category: "release", title: "Release approved with rollback plan", requiredFor: ["production"], proof: "approval", reopensOn: ["code", "security", "infrastructure"] },
-    { id: "post-release", category: "post-release", title: "Observation window passed", requiredFor: [], proof: "document" }
+    { id: "app-scope", category: "ownership", title: "Scope and ownership recorded", summary: "Someone has written down what the app does, who owns it and who supports it.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "repo-access", category: "ownership", title: "Repository protections and CODEOWNERS", summary: "The repository says who must review changes, and GitHub enforces it.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "architecture", category: "ownership", title: "Architecture diagram reviewed", summary: "A diagram of how the app fits together has been reviewed by someone other than its author.", requiredFor: ["production"], proof: "approval", reopensOn: ["infrastructure"] },
+    { id: "dependencies", category: "infrastructure", title: "Dependencies inventoried and reachable", summary: "Every service the app relies on is listed, and the app can reach it.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "data-store", category: "infrastructure", title: "Database, backup and retention agreed", summary: "The database has backups, and how long data is kept has been agreed.", requiredFor: ["production"], proof: "document" },
+    { id: "environments", category: "infrastructure", title: "Environments provisioned and isolated", summary: "Separate environments exist, and a pipeline run proves they were built.", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
+    { id: "identity", category: "infrastructure", title: "Workload identity with least privilege", summary: "The app signs in to the cloud with its own identity, holding only the access it needs.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "secrets-config", category: "infrastructure", title: "Secrets and configuration externalized", summary: "Passwords and settings live outside the code and are injected when the app starts.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "container", category: "build", title: "Reproducible, hardened container", summary: "The app builds into a container image that passes a security scan.", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
+    { id: "pipeline", category: "build", title: "Reusable pipeline and deployment config", summary: "Builds and deployments run from a shared, reviewed pipeline, not from someone's laptop.", requiredFor: ["testing", "production"], proof: "document" },
+    { id: "preflight", category: "build", title: "Deployment preflight passes", summary: "A dry run of the deployment succeeds before the real one.", requiredFor: ["production"], proof: "automated", reopensOn: ["infrastructure"] },
+    { id: "static-analysis", category: "security", title: "Static analysis and image scan clear", summary: "Automated scans of the code and image find no serious problems.", requiredFor: ["testing", "production"], proof: "automated", reopensOn: ["code"] },
+    { id: "exposure-review", category: "security", title: "External exposure approved", summary: "Someone has approved putting the app on the public internet.", requiredFor: ["production"], proof: "approval", reopensOn: ["security", "infrastructure"], appliesWhen: { exposure: "public" } },
+    { id: "pen-test", category: "security", title: "Penetration test complete", summary: "A security tester tried to break in, and the findings were dealt with.", requiredFor: ["production"], proof: "approval", reopensOn: ["security"], appliesWhen: { exposure: "public" } },
+    { id: "telemetry", category: "observability", title: "Logs, metrics and traces correlated", summary: "Logs, metrics and traces are collected and can be followed from one to another.", requiredFor: ["production"], proof: "document" },
+    { id: "alerting", category: "observability", title: "Dashboards, monitors and alert routing", summary: "Dashboards and alerts exist, and alerts reach the people on call.", requiredFor: ["production"], proof: "document" },
+    { id: "catalog-entry", category: "observability", title: "Service catalog entry validated", summary: "The app is registered in the service catalog with correct details.", requiredFor: ["production"], proof: "document" },
+    { id: "functional", category: "testing", title: "Functional and acceptance tests pass", summary: "The automated tests pass for the code being released.", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "load", category: "testing", title: "Load test meets agreed targets", summary: "The app handles the expected traffic within agreed response times.", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "stress", category: "testing", title: "Stress limits documented", summary: "The point at which the app breaks under load is known and written down.", requiredFor: ["production"], proof: "automated", reopensOn: ["code"] },
+    { id: "runbook", category: "release", title: "Runbook and support handoff", summary: "There is a written guide for running and fixing the app, and support has accepted it.", requiredFor: ["production"], proof: "document" },
+    { id: "release-approval", category: "release", title: "Release approved with rollback plan", summary: "Someone other than the author approved the release and the plan to roll it back.", requiredFor: ["production"], proof: "approval", reopensOn: ["code", "security", "infrastructure"] },
+    { id: "post-release", category: "post-release", title: "Observation window passed", summary: "After release, someone checked that the app behaves as expected.", requiredFor: [], proof: "document" }
   ]
 };
 
@@ -35339,7 +35350,10 @@ function evaluate(catalog2, input, environment) {
   const errors = [];
   const known = new Map(catalog2.gates.map((g) => [g.id, g]));
   const entries = /* @__PURE__ */ new Map();
-  const checks = new Map((input.checks ?? []).map((c) => [c.gateId, c]));
+  const checks = /* @__PURE__ */ new Map();
+  for (const c of input.checks ?? []) {
+    checks.set(c.gateId, checks.has(c.gateId) ? { gateId: c.gateId, state: "unchecked", detail: CONFLICTING } : c);
+  }
   for (const entry of input.gates) {
     if (!known.has(entry.id)) {
       errors.push({ code: "LP001", gateId: entry.id, message: `Unknown gate "${entry.id}" is not in the catalog.` });
@@ -35386,6 +35400,7 @@ function toResult(gate, entry, input, check) {
   if (entry?.owner) base.owner = entry.owner;
   if (entry?.evidence) base.evidence = entry.evidence;
   if (entry?.reason) base.reason = entry.reason;
+  if (entry?.notes) base.notes = entry.notes;
   if (!applies(gate, input)) {
     return { ...base, outcome: "not-applicable", reason: base.reason ?? describeCondition(gate) };
   }
@@ -35400,6 +35415,7 @@ function applies(gate, input) {
   return when.exposure === void 0 || when.exposure === input.exposure;
 }
 var UNCHECKED = { state: "unchecked", detail: "The pipeline has not checked this evidence yet." };
+var CONFLICTING = "Conflicting checks were reported for this gate, so none of them counts.";
 function needsCheck(gate, entry) {
   if (entry?.status === "complete") return true;
   return entry?.status === "n/a" && gate.proof !== "document";
@@ -35463,11 +35479,13 @@ async function verifyGate(ctx, gate, entry) {
 }
 async function verifyDocument(ctx, evidence) {
   if (!evidence.startsWith("https://")) {
-    return await ctx.repo.hasPath(evidence) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
+    return await ctx.repo.hasFile(evidence) ? verified(`${evidence} exists in this release.`) : failed(`${evidence} is missing or empty in this release.`);
   }
   const link = githubPath(evidence, ctx.repository);
-  const file = link && /^blob\/[^/]+\/(.+)$/.exec(link)?.[1];
-  if (file) return verifyDocument(ctx, decodeURIComponent(file));
+  if (link !== void 0) {
+    const file = /^blob\/[^/]+\/([^?#]+)/.exec(link)?.[1];
+    return file ? verifyDocument(ctx, decodeURIComponent(file)) : failed(`Link to a file in ${ctx.repository} (a \u2026/blob/\u2026 link), not a folder or page.`);
+  }
   return { state: "linked", detail: `Link to ${new URL(evidence).hostname}. LaunchPad cannot check what is behind it.` };
 }
 async function verifyRun(ctx, gate, evidence, job) {
@@ -35520,6 +35538,9 @@ async function verifyApproval(ctx, gate, evidence) {
   if (approvers.size === 0) return failed("No approvers are listed in spec.approvers.");
   const pr = await ctx.github.pull(ctx.repository, number);
   if (!pr.merged) return failed(`Pull request #${number} is not merged.`);
+  if (!await claimsGate(ctx, gate.id, pr.base.sha, pr.head.sha)) {
+    return failed(`#${number} does not mark "${gate.id}" as done in ${ctx.manifestPath}, so approving it did not approve this gate.`);
+  }
   const commits = await ctx.github.pullCommits(ctx.repository, number);
   if (commits.length < pr.commits) return failed(`Pull request #${number} is too large to check who wrote it.`);
   const contributors = /* @__PURE__ */ new Set();
@@ -35528,6 +35549,10 @@ async function verifyApproval(ctx, gate, evidence) {
     if (!c.author) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} is not linked to a GitHub account, so its author is unknown.`);
     contributors.add(c.author.login.toLowerCase());
     if (c.committer) contributors.add(c.committer.login.toLowerCase());
+    for (const coAuthor of coAuthors(c.commit?.message ?? "")) {
+      if (!coAuthor.login) return failed(`Commit ${c.sha.slice(0, 7)} in #${number} credits a co-author (${coAuthor.name}) who cannot be matched to a GitHub account.`);
+      contributors.add(coAuthor.login.toLowerCase());
+    }
   }
   const decisions = /* @__PURE__ */ new Map();
   for (const r of await ctx.github.reviews(ctx.repository, number)) {
@@ -35545,6 +35570,24 @@ async function verifyApproval(ctx, gate, evidence) {
   if (!current) return failed(`#${number} changed after it was approved.`);
   const by = current[1].login;
   return await reopened(ctx, gate, pr.head.sha, []) ?? verified(`Approved by ${by} in #${number}, at ${pr.head.sha.slice(0, 7)}.`);
+}
+var NOREPLY = /^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com$/i;
+function coAuthors(message) {
+  return [...message.matchAll(/^co-authored-by:\s*(.*?)\s*<([^>]*)>\s*$/gim)].map(([, name, email]) => ({
+    name: (name ?? "").slice(0, 80),
+    login: NOREPLY.exec((email ?? "").trim())?.[1]
+  }));
+}
+async function claimsGate(ctx, id, base, head) {
+  const entryAt = async (sha) => {
+    const text = await ctx.repo.readAt(sha, ctx.manifestPath);
+    const gates = text === void 0 ? [] : (0, import_yaml2.parse)(text)?.gates ?? [];
+    const entry = Array.isArray(gates) ? gates.find((g) => g?.id === id) : void 0;
+    return entry ? { status: entry.status, evidence: entry.evidence, reason: entry.reason } : void 0;
+  };
+  const after = await entryAt(head);
+  if (!after || after.status !== "complete" && after.status !== "n/a") return false;
+  return JSON.stringify(await entryAt(base)) !== JSON.stringify(after);
 }
 async function reopened(ctx, gate, sha, alsoWatch) {
   const at = sha.slice(0, 7);
@@ -35618,6 +35661,31 @@ async function publishManifest(opts) {
   }
 }
 
+// src/explain.ts
+var WHAT_CLEARS = {
+  automated: "Needs a passing pipeline run for the code being released.",
+  approval: "Needs sign-off on a merged pull request from an approver who did not write the change.",
+  document: "Needs a file in the repository, or a link to the document."
+};
+var STATUS = {
+  "not-started": "Not started.",
+  "in-progress": "In progress.",
+  blocked: "Marked as blocked.",
+  complete: "Marked complete.",
+  "n/a": "Marked not applicable."
+};
+function whatClears(proof) {
+  return WHAT_CLEARS[proof];
+}
+function whyBlocked(gate, errors) {
+  if (gate.outcome !== "unsatisfied") return void 0;
+  const error2 = errors.find((e) => e.gateId === gate.id);
+  if (error2) return error2.message;
+  if (gate.check && gate.check.state !== "verified") return gate.check.detail;
+  if (gate.check?.state === "verified") return "Proof was checked, but this kind of gate needs a different kind of proof.";
+  return STATUS[gate.status];
+}
+
 // src/report.ts
 var ICON = {
   satisfied: "\u2705",
@@ -35631,6 +35699,16 @@ function renderMarkdown(manifest, result, catalog2) {
   lines.push("");
   lines.push(`**${verdict}** \xB7 ${count(result, "satisfied")} satisfied \xB7 ${count(result, "not-applicable")} not applicable \xB7 ${result.blocking.length} blocking`);
   lines.push("");
+  const blockers = result.gates.filter((g) => g.outcome === "unsatisfied");
+  if (blockers.length > 0) {
+    lines.push("### What blocks this release");
+    for (const g of blockers) {
+      const owner = g.owner ? ` (${esc(g.owner)})` : "";
+      const note = g.notes ? ` Note: ${esc(g.notes)}` : "";
+      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? "")}${note} _${whatClears(g.proof)}_`);
+    }
+    lines.push("");
+  }
   if (result.errors.length > 0) {
     lines.push("### Manifest errors");
     for (const e of result.errors) lines.push(`- \`${e.code}\` ${esc(e.message)}`);
@@ -35644,7 +35722,7 @@ function renderMarkdown(manifest, result, catalog2) {
     lines.push("|---|---|---|---|---|");
     for (const g of gates) {
       const link = g.evidence && safeUrl(g.evidence) !== "#" ? `[link](${safeUrl(g.evidence)})` : esc(g.evidence ?? "");
-      const proof = [link, esc(g.reason ?? ""), esc(g.check?.detail ?? "")].filter(Boolean).join(" \xB7 ");
+      const proof = [link, esc(g.reason ?? ""), esc(g.check?.detail ?? ""), esc(g.notes ?? "")].filter(Boolean).join(" \xB7 ");
       lines.push(`| ${ICON[g.outcome]} | ${esc(g.title)} | ${g.status} | ${esc(g.owner ?? "")} | ${proof} |`);
     }
     lines.push("");
@@ -35689,7 +35767,11 @@ async function run(inputs, ports) {
   try {
     checks = await ports.verify?.(manifest, inputs.manifestPath) ?? [];
   } catch (err) {
+    const why = `Could not check: ${err.message}.`;
     ports.warn(`Evidence could not be checked: ${err.message}`);
+    const gates = new Map(catalog.gates.map((g) => [g.id, g]));
+    const claimed = manifest.gates.filter((e) => gates.has(e.id) && needsCheck(gates.get(e.id), e)).map((e) => e.id);
+    checks = [...new Set(claimed)].map((gateId) => ({ gateId, state: "unchecked", detail: why }));
   }
   const result = evaluate(
     catalog,

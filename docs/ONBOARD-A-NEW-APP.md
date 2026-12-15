@@ -22,3 +22,10 @@ Add the app to `apps` in `infra/platform/variables.tf` with `needs_identity = tr
 Copy `.github/workflows/readiness-api.yml`, change the app name, paths and `toolchain`. Push. The app appears on the Readiness Board after its first gate check.
 
 Then work through the gates: link evidence as you complete each one. [What counts as proof](../spec/README.md#checking-the-proof) depends on the gate. Production deploys unlock when every required gate is cleared.
+
+### Signing off a gate that needs approval
+1. Open a pull request that sets the gate to `complete` (or `n/a` with a reason).
+2. Set its `evidence` to that pull request's own link, for example `https://github.com/<org>/<repo>/pull/42`.
+3. Ask someone in `spec.approvers` who has not committed to the pull request to approve its final version, then merge.
+
+LaunchPad refuses an approval of any other pull request, because approving it did not approve this claim.

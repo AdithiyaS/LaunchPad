@@ -91,6 +91,7 @@ public final class EvaluationModels {
             String owner,
             String evidence,
             String reason,
+            String notes,
             Proof proof,
             CheckResult check) {}
 

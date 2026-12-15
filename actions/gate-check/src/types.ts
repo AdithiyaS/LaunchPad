@@ -10,6 +10,8 @@ export interface CatalogGate {
   id: string;
   category: string;
   title: string;
+  /** One plain sentence: what this gate means, for someone who has never seen it. */
+  summary: string;
   requiredFor: Environment[];
   proof: Proof;
   reopensOn?: Area[];
@@ -96,6 +98,7 @@ export interface GateResult {
   owner?: string;
   evidence?: string;
   reason?: string;
+  notes?: string;
   proof: Proof;
   check?: { state: CheckState; detail: string };
 }
