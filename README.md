@@ -102,9 +102,9 @@ Five steps: [docs/ONBOARD-A-NEW-APP.md](docs/ONBOARD-A-NEW-APP.md).
 
 | Component | Tests |
 |---|---|
-| gate-check Action | 81 tests (shared vectors, evidence checks against a real Git repository, forged and stale evidence, schema, report escaping, publish); coverage gate ≥ 90% lines |
-| Readiness API | 60 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
-| Readiness Board | 18 tests: API client, link safety, components, loading / error / retry flows; coverage gate ≥ 85% lines |
+| gate-check Action | 98 tests: shared vectors, evidence checks against a real Git repository, forged, stale and borrowed evidence, self-approval, schema, report escaping, publish; coverage gate ≥ 90% lines |
+| Readiness API | 64 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
+| Readiness Board | 41 tests: API client, link safety, blockers and plain-language results, shared wording with the gate report, deep links, loading / error / retry flows; coverage gate ≥ 85% lines |
 
 Supply chain: actions pinned to commit SHAs, base images pinned to digests (Renovate), SBOM + provenance on every image, Trivy on every change. CodeQL is configured and starts when the repository is public.
 

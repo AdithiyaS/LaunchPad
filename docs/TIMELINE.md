@@ -10,7 +10,7 @@ Real timestamps, filled in as the work happens.
 | Sat ~15:45 | Spec, Action, API and Board built with tests; API booted against real PostgreSQL |
 | | Helm chart, workflows, Terraform, k6 written |
 | Dec 13 | Evidence is checked, not trusted: GitHub runs, independent sign-off, reopening on file changes ([#1](https://github.com/AdithiyaS/LaunchPad/pull/1)) |
-| Dec 14 | Board explains what blocks a release; second round of attacks closes four more holes |
+| Dec 14 | Board explains what blocks a release; a second round of attacks closes five more holes |
 | | _First deploy to Azure testing_ |
 | | _First production promotion_ |
 | | _Demo recorded_ |
