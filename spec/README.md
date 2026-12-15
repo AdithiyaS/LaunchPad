@@ -47,6 +47,8 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 
 **Reopening.** A gate's `reopensOn` names the areas it depends on, and `spec.areas` in the manifest says which files are in each area. If any of those files differ between the proven commit and the release, the gate reopens. An area that is not described covers the whole repository. Changing `spec` in the manifest also reopens gates; changing gate statuses does not. Automated gates also reopen when a workflow file changes.
 
+**Conflicting reports.** If more than one check arrives for the same gate, none of them counts and the gate stays closed.
+
 **Not applicable.** A `document` gate needs only a reason. Skipping an `automated` or `approval` gate needs a reason and the same sign-off as an `approval` gate.
 
 ## What this does not prove

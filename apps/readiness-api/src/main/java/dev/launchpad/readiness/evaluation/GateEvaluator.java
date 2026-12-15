@@ -34,6 +34,11 @@ public final class GateEvaluator {
 
     private static final CheckResult UNCHECKED =
             new CheckResult(CheckState.UNCHECKED, "The pipeline has not checked this evidence yet.");
+    static final String CONFLICTING_DETAIL = "Conflicting checks were reported for this gate, so none of them counts.";
+
+    private static Check conflicting(String gateId) {
+        return new Check(gateId, CheckState.UNCHECKED, CONFLICTING_DETAIL);
+    }
 
     private final GateCatalog catalog;
 
@@ -45,7 +50,8 @@ public final class GateEvaluator {
         List<EvaluationError> errors = new ArrayList<>();
         Map<String, GateEntry> entries = new LinkedHashMap<>();
         Map<String, Check> checks = new HashMap<>();
-        input.checks().forEach(c -> checks.put(c.gateId(), c));
+        // Two reports about one gate cannot both be right: neither is trusted.
+        input.checks().forEach(c -> checks.merge(c.gateId(), c, (a, b) -> conflicting(a.gateId())));
 
         for (GateEntry entry : input.gates()) {
             if (catalog.find(entry.id()).isEmpty()) {

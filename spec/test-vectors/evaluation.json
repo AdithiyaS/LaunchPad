@@ -2692,6 +2692,126 @@
       }
     },
     {
+      "name": "conflicting checks for one gate block, whatever their order",
+      "environment": "testing",
+      "input": {
+        "environments": [
+          "testing",
+          "production"
+        ],
+        "exposure": "internal",
+        "gates": [
+          {
+            "id": "app-scope",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/app-scope"
+          },
+          {
+            "id": "repo-access",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/repo-access"
+          },
+          {
+            "id": "dependencies",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/dependencies"
+          },
+          {
+            "id": "identity",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/identity"
+          },
+          {
+            "id": "secrets-config",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/secrets-config"
+          },
+          {
+            "id": "container",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/container"
+          },
+          {
+            "id": "pipeline",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/pipeline"
+          },
+          {
+            "id": "static-analysis",
+            "status": "complete",
+            "owner": "platform-team",
+            "evidence": "https://example.com/evidence/static-analysis"
+          }
+        ],
+        "checks": [
+          {
+            "gateId": "app-scope",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "repo-access",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "dependencies",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "identity",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "secrets-config",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "pipeline",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "static-analysis",
+            "state": "verified",
+            "detail": "Checked."
+          },
+          {
+            "gateId": "container",
+            "state": "failed",
+            "detail": "Run failed."
+          },
+          {
+            "gateId": "container",
+            "state": "verified",
+            "detail": "Checked."
+          }
+        ]
+      },
+      "expect": {
+        "ready": false,
+        "blocking": [
+          "container"
+        ],
+        "errors": []
+      }
+    },
+    {
       "name": "claims nobody checked block",
       "environment": "testing",
       "input": {

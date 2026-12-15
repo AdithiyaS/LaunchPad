@@ -35350,7 +35350,10 @@ function evaluate(catalog2, input, environment) {
   const errors = [];
   const known = new Map(catalog2.gates.map((g) => [g.id, g]));
   const entries = /* @__PURE__ */ new Map();
-  const checks = new Map((input.checks ?? []).map((c) => [c.gateId, c]));
+  const checks = /* @__PURE__ */ new Map();
+  for (const c of input.checks ?? []) {
+    checks.set(c.gateId, checks.has(c.gateId) ? { gateId: c.gateId, state: "unchecked", detail: CONFLICTING } : c);
+  }
   for (const entry of input.gates) {
     if (!known.has(entry.id)) {
       errors.push({ code: "LP001", gateId: entry.id, message: `Unknown gate "${entry.id}" is not in the catalog.` });
@@ -35412,6 +35415,7 @@ function applies(gate, input) {
   return when.exposure === void 0 || when.exposure === input.exposure;
 }
 var UNCHECKED = { state: "unchecked", detail: "The pipeline has not checked this evidence yet." };
+var CONFLICTING = "Conflicting checks were reported for this gate, so none of them counts.";
 function needsCheck(gate, entry) {
   if (entry?.status === "complete") return true;
   return entry?.status === "n/a" && gate.proof !== "document";

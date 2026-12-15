@@ -20,7 +20,11 @@ export function evaluate(catalog: Catalog, input: EvaluationInput, environment: 
   const errors: EvaluationError[] = [];
   const known = new Map(catalog.gates.map((g) => [g.id, g]));
   const entries = new Map<string, GateEntry>();
-  const checks = new Map((input.checks ?? []).map((c) => [c.gateId, c]));
+  const checks = new Map<string, Check>();
+  for (const c of input.checks ?? []) {
+    // Two reports about one gate cannot both be right: neither is trusted.
+    checks.set(c.gateId, checks.has(c.gateId) ? { gateId: c.gateId, state: 'unchecked', detail: CONFLICTING } : c);
+  }
 
   for (const entry of input.gates) {
     if (!known.has(entry.id)) {
@@ -93,6 +97,7 @@ function applies(gate: CatalogGate, input: EvaluationInput): boolean {
 }
 
 const UNCHECKED = { state: 'unchecked', detail: 'The pipeline has not checked this evidence yet.' } as const;
+const CONFLICTING = 'Conflicting checks were reported for this gate, so none of them counts.';
 
 /** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */
 export function needsCheck(gate: CatalogGate, entry: GateEntry | undefined): boolean {

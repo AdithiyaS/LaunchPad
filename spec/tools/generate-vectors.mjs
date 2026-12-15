@@ -28,6 +28,7 @@ const confirmed = (gates, override = {}) => gates.map(g => ({ gateId: g.id, stat
 const claims = all('testing');
 for (const [state, gate, ready] of [['failed','container',false], ['reopened','container',false], ['unchecked','container',false], ['linked','container',false], ['linked','identity',true]])
   v.push({ name: `evidence that is ${state} on ${byId.get(gate).proof === 'document' ? 'a document' : 'an automated'} gate ${ready ? 'satisfies' : 'blocks'}`, environment:'testing', input: { ...testing(claims), checks: confirmed(claims, { [gate]: { state } }) }, expect: { ready, blocking: ready ? [] : [gate], errors:[] } });
+v.push({ name: 'conflicting checks for one gate block, whatever their order', environment:'testing', input: { ...testing(claims), checks: [...confirmed(claims), { gateId:'container', state:'failed', detail:'Run failed.' }, { gateId:'container', state:'verified', detail:'Checked.' }] }, expect: { ready:false, blocking:['container'], errors:[] } });
 v.push({ name: 'claims nobody checked block', environment:'testing', input: { ...testing(claims), checks: [] }, expect: { ready:false, blocking: req('testing'), errors:[] } });
 const skipped = { id:'load', status:'n/a', reason:'Low traffic' };
 const signedOff = { ...skipped, evidence:'https://github.com/example/app/pull/7' };
