@@ -25,7 +25,7 @@ export function App() {
   useEffect(() => {
     if (!names || names.length === 0) return;
     if (selected === undefined || !names.includes(selected)) setSelected(names[0]);
-  }, [names?.join('\n'), selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [names?.join('\n'), selected]); // the list is compared by its names, not by identity, so a refresh does not re-run this
 
   const select = (name: string) => {
     setSelected(name);
