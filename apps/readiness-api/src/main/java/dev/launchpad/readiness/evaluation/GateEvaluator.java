@@ -96,17 +96,18 @@ public final class GateEvaluator {
         String owner = entry == null ? null : entry.owner();
         String evidence = entry == null || isBlank(entry.evidence()) ? null : entry.evidence();
         String reason = entry == null || isBlank(entry.reason()) ? null : entry.reason();
+        String notes = entry == null || isBlank(entry.notes()) ? null : entry.notes();
 
         if (!gate.appliesTo(exposure)) {
             String why = reason != null ? reason : "Applies only to %s apps.".formatted(gate.appliesWhen().exposure().value());
             return new GateResult(gate.id(), gate.title(), gate.category(), status, GateOutcome.NOT_APPLICABLE, owner, evidence, why,
-                    gate.proof(), null);
+                    notes, gate.proof(), null);
         }
         CheckResult check = !needsCheck(gate, entry) ? null
                 : found == null ? UNCHECKED : new CheckResult(found.state(), found.detail());
         GateOutcome outcome = isSatisfied(gate, entry, check) ? GateOutcome.SATISFIED : GateOutcome.UNSATISFIED;
         return new GateResult(gate.id(), gate.title(), gate.category(), status, outcome, owner, evidence, reason,
-                gate.proof(), check);
+                notes, gate.proof(), check);
     }
 
     /** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */

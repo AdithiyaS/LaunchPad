@@ -98,6 +98,7 @@ export interface GateResult {
   owner?: string;
   evidence?: string;
   reason?: string;
+  notes?: string;
   proof: Proof;
   check?: { state: CheckState; detail: string };
 }

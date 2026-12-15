@@ -35386,6 +35386,7 @@ function toResult(gate, entry, input, check) {
   if (entry?.owner) base.owner = entry.owner;
   if (entry?.evidence) base.evidence = entry.evidence;
   if (entry?.reason) base.reason = entry.reason;
+  if (entry?.notes) base.notes = entry.notes;
   if (!applies(gate, input)) {
     return { ...base, outcome: "not-applicable", reason: base.reason ?? describeCondition(gate) };
   }
@@ -35618,6 +35619,31 @@ async function publishManifest(opts) {
   }
 }
 
+// src/explain.ts
+var WHAT_CLEARS = {
+  automated: "Needs a passing pipeline run for the code being released.",
+  approval: "Needs sign-off on a merged pull request from an approver who did not write the change.",
+  document: "Needs a file in the repository, or a link to the document."
+};
+var STATUS = {
+  "not-started": "Not started.",
+  "in-progress": "In progress.",
+  blocked: "Marked as blocked.",
+  complete: "Marked complete.",
+  "n/a": "Marked not applicable."
+};
+function whatClears(proof) {
+  return WHAT_CLEARS[proof];
+}
+function whyBlocked(gate, errors) {
+  if (gate.outcome !== "unsatisfied") return void 0;
+  const error2 = errors.find((e) => e.gateId === gate.id);
+  if (error2) return error2.message;
+  if (gate.check && gate.check.state !== "verified") return gate.check.detail;
+  if (gate.check?.state === "verified") return "Proof was checked, but this kind of gate needs a different kind of proof.";
+  return STATUS[gate.status];
+}
+
 // src/report.ts
 var ICON = {
   satisfied: "\u2705",
@@ -35631,6 +35657,16 @@ function renderMarkdown(manifest, result, catalog2) {
   lines.push("");
   lines.push(`**${verdict}** \xB7 ${count(result, "satisfied")} satisfied \xB7 ${count(result, "not-applicable")} not applicable \xB7 ${result.blocking.length} blocking`);
   lines.push("");
+  const blockers = result.gates.filter((g) => g.outcome === "unsatisfied");
+  if (blockers.length > 0) {
+    lines.push("### What blocks this release");
+    for (const g of blockers) {
+      const owner = g.owner ? ` (${esc(g.owner)})` : "";
+      const note = g.notes ? ` Note: ${esc(g.notes)}` : "";
+      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? "")}${note} _${whatClears(g.proof)}_`);
+    }
+    lines.push("");
+  }
   if (result.errors.length > 0) {
     lines.push("### Manifest errors");
     for (const e of result.errors) lines.push(`- \`${e.code}\` ${esc(e.message)}`);
@@ -35644,7 +35680,7 @@ function renderMarkdown(manifest, result, catalog2) {
     lines.push("|---|---|---|---|---|");
     for (const g of gates) {
       const link = g.evidence && safeUrl(g.evidence) !== "#" ? `[link](${safeUrl(g.evidence)})` : esc(g.evidence ?? "");
-      const proof = [link, esc(g.reason ?? ""), esc(g.check?.detail ?? "")].filter(Boolean).join(" \xB7 ");
+      const proof = [link, esc(g.reason ?? ""), esc(g.check?.detail ?? ""), esc(g.notes ?? "")].filter(Boolean).join(" \xB7 ");
       lines.push(`| ${ICON[g.outcome]} | ${esc(g.title)} | ${g.status} | ${esc(g.owner ?? "")} | ${proof} |`);
     }
     lines.push("");

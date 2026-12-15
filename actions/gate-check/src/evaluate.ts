@@ -75,6 +75,7 @@ function toResult(gate: CatalogGate, entry: GateEntry | undefined, input: Evalua
   if (entry?.owner) base.owner = entry.owner;
   if (entry?.evidence) base.evidence = entry.evidence;
   if (entry?.reason) base.reason = entry.reason;
+  if (entry?.notes) base.notes = entry.notes;
 
   if (!applies(gate, input)) {
     return { ...base, outcome: 'not-applicable', reason: base.reason ?? describeCondition(gate) };

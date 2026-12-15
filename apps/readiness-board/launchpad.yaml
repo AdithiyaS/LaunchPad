@@ -31,7 +31,7 @@ gates:
   # Ownership
   - { id: app-scope, status: complete, owner: platform-team, evidence: "apps/readiness-board/launchpad.yaml" }
   - { id: repo-access, status: in-progress, owner: platform-team, notes: "CODEOWNERS is in place. Branch protection on main is not turned on yet." }
-  - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Needs sign-off from an approver who did not write the change." }
+  - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Nobody other than its author has reviewed it yet." }
   # Infrastructure & identity
   - { id: dependencies, status: complete, owner: platform-team, evidence: "docs/ARCHITECTURE.md" }
   - { id: data-store, status: n/a, reason: "Stateless static site; all data comes from readiness-api." }

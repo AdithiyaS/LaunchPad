@@ -39,6 +39,15 @@ class GateEvaluatorTest {
     }
 
     @Test
+    void carriesNotesIntoTheResultSoPeopleSeeWhyAGateIsOpen() {
+        GateEntry inProgress = new GateEntry("app-scope", GateStatus.IN_PROGRESS, null, null, null, null, "Waiting on the owner.");
+        GateResult scope = evaluator.evaluate(input(Exposure.INTERNAL, List.of(inProgress)), Environment.TESTING).gates().stream()
+                .filter(g -> g.id().equals("app-scope")).findFirst().orElseThrow();
+
+        assertThat(scope.notes()).isEqualTo("Waiting on the owner.");
+    }
+
+    @Test
     void gatesComeBackInCatalogOrder() {
         List<String> expected = catalog.gates().stream().filter(g -> g.requiredFor(Environment.PRODUCTION))
                 .map(GateCatalog.CatalogGate::id).toList();
