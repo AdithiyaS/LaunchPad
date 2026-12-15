@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { evaluate } from './evaluate.js';
+import { evaluate, needsCheck } from './evaluate.js';
 import { catalog, ManifestError, parseManifest } from './manifest.js';
 import { publishManifest } from './publish.js';
 import { renderMarkdown } from './report.js';
@@ -53,7 +53,12 @@ export async function run(inputs: RunInputs, ports: RunPorts): Promise<Evaluatio
   try {
     checks = (await ports.verify?.(manifest, inputs.manifestPath)) ?? [];
   } catch (err) {
+    const why = `Could not check: ${(err as Error).message}.`;
     ports.warn(`Evidence could not be checked: ${(err as Error).message}`);
+    // Every claim stays closed, and says why, so the report and the board do not just say "not checked yet".
+    const gates = new Map(catalog.gates.map((g) => [g.id, g]));
+    const claimed = manifest.gates.filter((e) => gates.has(e.id) && needsCheck(gates.get(e.id)!, e)).map((e) => e.id);
+    checks = [...new Set(claimed)].map((gateId) => ({ gateId, state: 'unchecked', detail: why }));
   }
 
   const result = evaluate(

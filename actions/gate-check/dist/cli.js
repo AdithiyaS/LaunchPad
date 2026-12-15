@@ -16143,7 +16143,11 @@ async function run(inputs, ports) {
   try {
     checks = await ports.verify?.(manifest, inputs.manifestPath) ?? [];
   } catch (err) {
+    const why = `Could not check: ${err.message}.`;
     ports.warn(`Evidence could not be checked: ${err.message}`);
+    const gates = new Map(catalog.gates.map((g) => [g.id, g]));
+    const claimed = manifest.gates.filter((e) => gates.has(e.id) && needsCheck(gates.get(e.id), e)).map((e) => e.id);
+    checks = [...new Set(claimed)].map((gateId) => ({ gateId, state: "unchecked", detail: why }));
   }
   const result2 = evaluate(
     catalog,

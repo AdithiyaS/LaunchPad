@@ -75,4 +75,15 @@ describe('run', () => {
     expect(result?.ready).toBe(false);
     expect(p.fail).toHaveBeenCalledOnce();
   });
+
+  it('says why on every claimed gate when evidence cannot be checked at all', async () => {
+    const verify = vi.fn(async () => Promise.reject(new Error('launchpad.yaml is not tracked by Git')));
+    const p = ports(valid, { verify });
+    const result = await run({ manifestPath: 'launchpad.yaml', environment: 'testing', failOnNotReady: false }, p);
+    const claimed = result?.gates.filter((g) => g.check);
+    expect(claimed?.length).toBeGreaterThan(0);
+    for (const g of claimed ?? []) expect(g.check).toEqual({ state: 'unchecked', detail: 'Could not check: launchpad.yaml is not tracked by Git.' });
+    expect(result?.gates.every((g) => g.outcome !== 'satisfied' || !g.check)).toBe(true);
+    expect(p.warn).toHaveBeenCalledWith(expect.stringMatching(/not tracked by Git/));
+  });
 });
