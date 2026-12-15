@@ -53,10 +53,7 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 
 ## What this does not prove
 
-- That a test is meaningful, or that a linked run is the right kind of test. The report names the workflow and job so a reviewer can see it.
-- That a document is accurate, or that an approver did a good job.
-- That `exposure`, `areas` and `approvers` are honest. They live in the same repository as the code, so protect the manifest with CODEOWNERS and branch protection.
-- Anything, if people can edit the workflow or push to `main` without review. LaunchPad relies on GitHub's own protections for that.
+Whether the work was good, whether a linked run is the right kind of test, and whether the manifest is honest. The full list is in [docs/LIMITS.md](../docs/LIMITS.md).
 
 ## Why a shared catalog and shared vectors
 
