@@ -34,7 +34,7 @@ class GateCatalogTest {
     @Test
     void rejectsDuplicateGateIds() {
         List<Category> categories = List.of(new Category("c", "C"));
-        CatalogGate gate = new CatalogGate("a", "c", "A", List.of(), Proof.DOCUMENT, null);
+        CatalogGate gate = new CatalogGate("a", "c", "A", "Explained.", List.of(), Proof.DOCUMENT, null);
 
         assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, categories, List.of(gate, gate)))
                 .withMessageContaining("Duplicate");
@@ -42,15 +42,30 @@ class GateCatalogTest {
 
     @Test
     void rejectsGatesThatDoNotSayWhatProofTheyNeed() {
-        CatalogGate gate = new CatalogGate("a", "c", "A", List.of(), null, null);
+        CatalogGate gate = new CatalogGate("a", "c", "A", "Explained.", List.of(), null, null);
 
         assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, List.of(new Category("c", "C")), List.of(gate)))
                 .withMessageContaining("proof");
     }
 
     @Test
+    void rejectsGatesWithoutAPlainLanguageSummary() {
+        CatalogGate gate = new CatalogGate("a", "c", "A", " ", List.of(), Proof.DOCUMENT, null);
+
+        assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, List.of(new Category("c", "C")), List.of(gate)))
+                .withMessageContaining("summary");
+    }
+
+    @Test
+    void servesEveryGateWithItsSummary() {
+        GateCatalog catalog = GateCatalog.load(JsonMapper.builder().build());
+
+        assertThat(catalog.gates()).allSatisfy(g -> assertThat(g.summary()).isNotBlank().endsWith("."));
+    }
+
+    @Test
     void rejectsGatesInUnknownCategories() {
-        CatalogGate gate = new CatalogGate("a", "missing", "A", List.of(), Proof.DOCUMENT, null);
+        CatalogGate gate = new CatalogGate("a", "missing", "A", "Explained.", List.of(), Proof.DOCUMENT, null);
 
         assertThatIllegalStateException().isThrownBy(() -> new GateCatalog(1, List.of(), List.of(gate)))
                 .withMessageContaining("unknown category");
