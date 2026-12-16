@@ -107,7 +107,7 @@ deploy:
   steps:
     - uses: actions/checkout@v5
       with: { fetch-depth: 0 }            # the gate compares this code with the code each proof was made for
-    - uses: AdithiyaS/LaunchPad/actions/gate-check@main   # pin to a commit SHA
+    - uses: AdithiyaS/LaunchPad/actions/gate-check@v0.1.0   # or pin to a commit SHA
       with:
         manifest: launchpad.yaml
         environment: production
