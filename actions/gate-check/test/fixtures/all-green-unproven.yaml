@@ -1,0 +1,26 @@
+# Every testing gate is marked complete, with links that look like proof but prove nothing.
+# CI runs the real action on this file in blocking mode and expects it to stop the job.
+apiVersion: launchpad.dev/v1
+kind: Application
+metadata:
+  name: all-green-unproven
+  owner: app-team
+  supportOwner: platform-oncall
+  repository: https://github.com/AdithiyaS/LaunchPad
+  dataClassification: internal
+spec:
+  runtime:
+    port: 8080
+    health: { liveness: /healthz, readiness: /healthz }
+  build: { context: ., dockerfile: Dockerfile, test: make test }
+  environments: [testing]
+  exposure: internal
+gates:
+  - { id: app-scope, status: complete, owner: app-team, evidence: "https://example.com/proof/app-scope" }
+  - { id: repo-access, status: complete, owner: app-team, evidence: "https://example.com/proof/repo-access" }
+  - { id: dependencies, status: complete, owner: app-team, evidence: "https://example.com/proof/dependencies" }
+  - { id: identity, status: complete, owner: app-team, evidence: "https://example.com/proof/identity" }
+  - { id: secrets-config, status: complete, owner: app-team, evidence: "https://example.com/proof/secrets-config" }
+  - { id: container, status: complete, owner: app-team, evidence: "https://example.com/proof/container" }
+  - { id: pipeline, status: complete, owner: app-team, evidence: "https://example.com/proof/pipeline" }
+  - { id: static-analysis, status: complete, owner: app-team, evidence: "https://example.com/proof/static-analysis" }

@@ -18,8 +18,9 @@ const STATUS: Record<GateResult['status'], string> = {
   'n/a': 'Marked not applicable.',
 };
 
-export function whatClears(proof: Proof): string {
-  return WHAT_CLEARS[proof];
+/** A skipped gate is cleared by sign-off, whatever kind of proof it would otherwise need. */
+export function whatClears(proof: Proof, status?: GateResult['status']): string {
+  return WHAT_CLEARS[status === 'n/a' ? 'approval' : proof];
 }
 
 /** Why a gate blocks, most specific cause first. Returns undefined for a gate that does not block. */

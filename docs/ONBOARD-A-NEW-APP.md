@@ -28,4 +28,4 @@ Then work through the gates: link evidence as you complete each one. [What count
 2. Set its `evidence` to that pull request's own link, for example `https://github.com/<org>/<repo>/pull/42`.
 3. Ask someone in `spec.approvers` who has not committed to the pull request to approve its final version, then merge.
 
-LaunchPad refuses an approval of any other pull request, because approving it did not approve this claim.
+LaunchPad refuses an approval of any other pull request, because approving it did not approve this claim. Skipping a gate works the same way: a gate marked `n/a` stays blocked until the pull request that marked it is approved.

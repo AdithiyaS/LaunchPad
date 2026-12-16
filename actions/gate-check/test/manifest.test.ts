@@ -21,6 +21,12 @@ describe('parseManifest', () => {
     expect(m.gates).toHaveLength(1);
   });
 
+  it('accepts a manifest without the deploy kit fields', () => {
+    const bare = valid.replace(/  runtime:\n(.*\n){2}  build: .*\n/, '');
+    expect(bare).not.toMatch(/runtime|dockerfile/);
+    expect(parseManifest(bare).spec.runtime).toBeUndefined();
+  });
+
   it('rejects invalid YAML with a clear message', () => {
     expect(errorOf(() => parseManifest('a: [unclosed', 'bad.yaml')).message).toMatch(/bad.yaml is not valid YAML/);
   });

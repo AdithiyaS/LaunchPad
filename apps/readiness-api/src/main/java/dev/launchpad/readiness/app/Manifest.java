@@ -36,9 +36,11 @@ public record Manifest(
             @NotBlank @Size(max = 2048) @Pattern(regexp = "^https?://.+") String repository,
             @NotNull @Pattern(regexp = "public|internal|confidential|restricted") String dataClassification) {}
 
+    /** runtime and build are used by the deploy kit only; apps that do not use it leave them out. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Spec(
-            @NotNull @Valid Runtime runtime,
-            @NotNull @Valid Build build,
+            @Valid Runtime runtime,
+            @Valid Build build,
             @NotEmpty List<@NotNull Environment> environments,
             @NotNull Exposure exposure,
             @Valid Areas areas,

@@ -99,16 +99,15 @@ function applies(gate: CatalogGate, input: EvaluationInput): boolean {
 const UNCHECKED = { state: 'unchecked', detail: 'The pipeline has not checked this evidence yet.' } as const;
 const CONFLICTING = 'Conflicting checks were reported for this gate, so none of them counts.';
 
-/** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */
-export function needsCheck(gate: CatalogGate, entry: GateEntry | undefined): boolean {
-  if (entry?.status === 'complete') return true;
-  return entry?.status === 'n/a' && gate.proof !== 'document';
+/** Every claim of "done" is checked. Skipping a gate is also a claim, so it needs sign-off too, whatever the gate. */
+export function needsCheck(_gate: CatalogGate, entry: GateEntry | undefined): boolean {
+  return entry?.status === 'complete' || entry?.status === 'n/a';
 }
 
 function isSatisfied(gate: CatalogGate, entry: GateEntry | undefined, state: CheckState | undefined): boolean {
   if (!entry) return false;
   if (entry.status === 'n/a') {
-    return !isBlank(entry.reason) && (gate.proof === 'document' || (isEvidenceReference(entry.evidence) && state === 'verified'));
+    return !isBlank(entry.reason) && isEvidenceReference(entry.evidence) && state === 'verified';
   }
   if (entry.status !== 'complete' || !isEvidenceReference(entry.evidence)) return false;
   return state === 'verified' || (state === 'linked' && gate.proof === 'document');

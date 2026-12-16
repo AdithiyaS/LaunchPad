@@ -93,6 +93,18 @@ class ApplicationControllerTest {
     }
 
     @Test
+    void publishesAManifestWithoutTheDeployKitFields() throws Exception {
+        String bare = TestManifests.VALID_JSON
+                .replaceAll("\\s*\"runtime\": \\{[^\\n]*\\n", "\n")
+                .replaceAll("\\s*\"build\": \\{[^\\n]*\\n", "\n");
+        org.assertj.core.api.Assertions.assertThat(bare).doesNotContain("runtime").doesNotContain("dockerfile");
+        when(service.publish(eq("demo-app"), any())).thenReturn(DETAIL);
+        mvc.perform(put("/api/v1/apps/demo-app/manifest").header("X-Api-Key", "test-key")
+                        .contentType(MediaType.APPLICATION_JSON).content(bare))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void rejectsManifestsThatBreakTheContract() throws Exception {
         String badName = TestManifests.VALID_JSON.replace("\"name\": \"demo-app\"", "\"name\": \"Demo_App\"");
 

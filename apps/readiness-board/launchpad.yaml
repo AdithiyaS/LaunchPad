@@ -34,9 +34,9 @@ gates:
   - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Nobody other than its author has reviewed it yet." }
   # Infrastructure & identity
   - { id: dependencies, status: complete, owner: platform-team, evidence: "docs/ARCHITECTURE.md" }
-  - { id: data-store, status: n/a, reason: "Stateless static site; all data comes from readiness-api." }
+  - { id: data-store, status: n/a, reason: "Stateless static site; all data comes from readiness-api.", notes: "Waiting on sign-off from a second approver." }
   - { id: environments, status: not-started, owner: platform-team, notes: "Terraform is written but has not been applied." }
-  - { id: identity, status: n/a, reason: "Serves static files and proxies to the API; needs no Azure identity." }
+  - { id: identity, status: n/a, reason: "Serves static files and proxies to the API; needs no Azure identity.", notes: "Waiting on sign-off from a second approver." }
   - { id: secrets-config, status: complete, owner: platform-team, evidence: "apps/readiness-board/nginx/default.conf.template" }
   # Build & deploy
   - { id: container, status: complete, owner: platform-team, evidence: "https://github.com/AdithiyaS/LaunchPad/actions/workflows/readiness-board.yml", job: "build / Build and scan" }

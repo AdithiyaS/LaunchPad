@@ -118,8 +118,7 @@ public final class GateEvaluator {
 
     /** Every claim of "done" is checked. Skipping a test or a sign-off is also a claim, so it needs sign-off too. */
     private static boolean needsCheck(CatalogGate gate, GateEntry entry) {
-        return entry != null && (entry.status() == GateStatus.COMPLETE
-                || (entry.status() == GateStatus.NOT_APPLICABLE && gate.proof() != Proof.DOCUMENT));
+        return entry != null && (entry.status() == GateStatus.COMPLETE || entry.status() == GateStatus.NOT_APPLICABLE);
     }
 
     private static boolean isSatisfied(CatalogGate gate, GateEntry entry, CheckResult check) {
@@ -131,8 +130,7 @@ public final class GateEvaluator {
         boolean linked = check != null && check.state() == CheckState.LINKED;
         return switch (entry.status()) {
             case COMPLETE -> isEvidenceReference(entry.evidence()) && (verified || (linked && document));
-            case NOT_APPLICABLE -> !isBlank(entry.reason())
-                    && (document || (verified && isEvidenceReference(entry.evidence())));
+            case NOT_APPLICABLE -> !isBlank(entry.reason()) && verified && isEvidenceReference(entry.evidence());
             default -> false;
         };
     }

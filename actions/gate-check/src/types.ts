@@ -46,8 +46,9 @@ export interface Manifest {
     dataClassification: 'public' | 'internal' | 'confidential' | 'restricted';
   };
   spec: {
-    runtime: { port: number; health: { liveness: string; readiness: string } };
-    build: { context: string; dockerfile: string; test: string };
+    /** Used by the deploy kit only; the gate does not need them. */
+    runtime?: { port: number; health: { liveness: string; readiness: string } };
+    build?: { context: string; dockerfile: string; test: string };
     environments: Environment[];
     exposure: Exposure;
     areas?: Partial<Record<Area, string[]>>;

@@ -148,7 +148,7 @@ describe('automated gates', () => {
 
   it('reopen when the test command in the manifest changes', async () => {
     hub.runs = [run(box.commit())];
-    box.manifest.spec.build.test = 'true';
+    box.manifest.spec.build!.test = 'true';
     expect(await check({ id: 'functional', evidence: CI })).toMatchObject({ state: 'reopened', detail: expect.stringContaining('spec') });
   });
 
@@ -259,6 +259,7 @@ describe('human gates', () => {
 
   it('need the same sign-off to skip a gate as to complete it', async () => {
     expect((await check({ id: 'pen-test', status: 'n/a', reason: 'not needed' })).state).toBe('failed');
+    expect(await check({ id: 'runbook', status: 'n/a', reason: 'nah' })).toMatchObject({ state: 'failed', detail: expect.stringContaining('needs sign-off') });
     expect((await check(skipLoad)).state).toBe('verified');
   });
 

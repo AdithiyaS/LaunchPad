@@ -147,7 +147,7 @@ function Blockers({ evaluation }: { evaluation: EvaluationResult }) {
             {g.owner && <span className="blockers__owner"> · {g.owner}</span>}
             <div>{whyBlocked(g, evaluation.errors)}</div>
             {g.notes && <div className="gate__notes">Note: {g.notes}</div>}
-            {whatClears(g.proof) && <div className="blockers__clears">{whatClears(g.proof)}</div>}
+            {whatClears(g.proof, g.status) && <div className="blockers__clears">{whatClears(g.proof, g.status)}</div>}
           </li>
         ))}
       </ol>

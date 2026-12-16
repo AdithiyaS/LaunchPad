@@ -42,3 +42,26 @@ jobs:
             code=0; node actions/gate-check/dist/cli.js "$m" testing || code=$?
             [ "$code" -le 1 ] || exit "$code"   # 1 = valid but not ready, 2 = broken manifest
           done
+
+  # Runs the real action in blocking mode, the way a deploy job uses it, and proves it stops the job.
+  blocks-a-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Gate check on a checklist that is all green but unproven
+        id: gate
+        continue-on-error: true
+        uses: ./actions/gate-check
+        with:
+          manifest: actions/gate-check/test/fixtures/all-green-unproven.yaml
+          environment: testing
+      - name: The step failed and said why
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+          READY: ${{ steps.gate.outputs.ready }}
+          BLOCKING: ${{ steps.gate.outputs.blocking }}
+        run: |
+          echo "outcome=$OUTCOME ready=$READY blocking=$BLOCKING"
+          [ "$OUTCOME" = failure ] && [ "$READY" = false ] && [ "$BLOCKING" = container,static-analysis ]
