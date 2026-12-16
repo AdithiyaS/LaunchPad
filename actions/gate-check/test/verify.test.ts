@@ -259,6 +259,7 @@ describe('human gates', () => {
 
   it('need the same sign-off to skip a gate as to complete it', async () => {
     expect((await check({ id: 'pen-test', status: 'n/a', reason: 'not needed' })).state).toBe('failed');
+    expect(await check({ id: 'runbook', status: 'n/a', reason: 'nah' })).toMatchObject({ state: 'failed', detail: expect.stringContaining('needs sign-off') });
     expect((await check(skipLoad)).state).toBe('verified');
   });
 
