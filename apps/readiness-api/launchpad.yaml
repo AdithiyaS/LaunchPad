@@ -31,7 +31,7 @@ spec:
 gates:
   # Ownership
   - { id: app-scope, status: complete, owner: platform-team, evidence: "apps/readiness-api/launchpad.yaml" }
-  - { id: repo-access, status: in-progress, owner: platform-team, notes: "CODEOWNERS is in place. Branch protection on main is not turned on yet." }
+  - { id: repo-access, status: in-progress, owner: platform-team, notes: "CODEOWNERS is in place. Branch protection on main is on (pull requests, CodeQL, no force pushes). Code-owner review is not required yet: one maintainer, no second reviewer." }
   - { id: architecture, status: in-progress, owner: platform-team, notes: "Diagram is in docs/ARCHITECTURE.md. Nobody other than its author has reviewed it yet." }
   # Infrastructure & identity
   - { id: dependencies, status: complete, owner: platform-team, evidence: "docs/ARCHITECTURE.md" }

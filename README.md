@@ -6,7 +6,7 @@ LaunchPad turns a production-readiness checklist into a deploy gate that checks 
 
 > Early release. It gates this repository's own two apps. See [what it cannot prove](docs/LIMITS.md) before relying on it.
 
-![Readiness Board](docs/images/board-desktop.png)
+![LaunchPad demo: a proof reopens when its files change, and the deploy is blocked](docs/images/demo.gif)
 
 ## The problem
 
@@ -44,9 +44,11 @@ flowchart LR
 4. **The Readiness Board** shows every app, what blocks it and why, in plain words. It makes the same decision as the pipeline, because both pass the same [shared test vectors](spec/test-vectors/evaluation.json).
 5. **A reference deploy kit** (one reusable workflow, Helm chart and Terraform module) onboards containerized apps. Apps differ only in values.
 
+![Readiness Board](docs/images/board-desktop.png)
+
 ## Works with
 
-Any app whose code lives on GitHub and builds in GitHub Actions; the gate needs only Git and the GitHub API. The deploy kit targets containers on Kubernetes. Other CI systems are planned.
+Any app whose code lives on GitHub and builds in GitHub Actions; the gate needs only Git and the GitHub API. The deploy kit targets containers on Kubernetes. GitHub only for now.
 
 ## What's in the repo
 
