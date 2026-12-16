@@ -148,7 +148,7 @@ describe('automated gates', () => {
 
   it('reopen when the test command in the manifest changes', async () => {
     hub.runs = [run(box.commit())];
-    box.manifest.spec.build.test = 'true';
+    box.manifest.spec.build!.test = 'true';
     expect(await check({ id: 'functional', evidence: CI })).toMatchObject({ state: 'reopened', detail: expect.stringContaining('spec') });
   });
 

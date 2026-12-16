@@ -35197,7 +35197,7 @@ var launchpad_schema_default = {
     spec: {
       type: "object",
       additionalProperties: false,
-      required: ["runtime", "build", "environments", "exposure"],
+      required: ["environments", "exposure"],
       properties: {
         runtime: {
           type: "object",
