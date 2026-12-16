@@ -33,5 +33,6 @@ describe('whatClears', () => {
     expect(whatClears('automated')).toMatch(/pipeline run/);
     expect(whatClears('approval')).toMatch(/did not write the change/);
     expect(whatClears('document')).toMatch(/file in the repository/);
+    expect(whatClears('document', 'n/a')).toMatch(/did not write the change/);
   });
 });

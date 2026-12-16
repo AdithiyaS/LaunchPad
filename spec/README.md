@@ -49,7 +49,7 @@ Every gate in the catalog says what `proof` it needs. The pipeline checks it and
 
 **Conflicting reports.** If more than one check arrives for the same gate, none of them counts and the gate stays closed.
 
-**Not applicable.** A `document` gate needs only a reason. Skipping an `automated` or `approval` gate needs a reason and the same sign-off as an `approval` gate.
+**Not applicable.** Skipping a gate is a claim too. Any gate marked `n/a` needs a reason and the same sign-off as an `approval` gate: the merged pull request that marked it `n/a`, approved by a listed approver who did not write it. Gates the catalog itself rules out, such as a pen test for an internal app, need nothing.
 
 ## What this does not prove
 

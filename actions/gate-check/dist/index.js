@@ -35416,14 +35416,13 @@ function applies(gate, input) {
 }
 var UNCHECKED = { state: "unchecked", detail: "The pipeline has not checked this evidence yet." };
 var CONFLICTING = "Conflicting checks were reported for this gate, so none of them counts.";
-function needsCheck(gate, entry) {
-  if (entry?.status === "complete") return true;
-  return entry?.status === "n/a" && gate.proof !== "document";
+function needsCheck(_gate, entry) {
+  return entry?.status === "complete" || entry?.status === "n/a";
 }
 function isSatisfied(gate, entry, state) {
   if (!entry) return false;
   if (entry.status === "n/a") {
-    return !isBlank(entry.reason) && (gate.proof === "document" || isEvidenceReference(entry.evidence) && state === "verified");
+    return !isBlank(entry.reason) && isEvidenceReference(entry.evidence) && state === "verified";
   }
   if (entry.status !== "complete" || !isEvidenceReference(entry.evidence)) return false;
   return state === "verified" || state === "linked" && gate.proof === "document";
@@ -35674,8 +35673,8 @@ var STATUS = {
   complete: "Marked complete.",
   "n/a": "Marked not applicable."
 };
-function whatClears(proof) {
-  return WHAT_CLEARS[proof];
+function whatClears(proof, status) {
+  return WHAT_CLEARS[status === "n/a" ? "approval" : proof];
 }
 function whyBlocked(gate, errors) {
   if (gate.outcome !== "unsatisfied") return void 0;
@@ -35705,7 +35704,7 @@ function renderMarkdown(manifest, result, catalog2) {
     for (const g of blockers) {
       const owner = g.owner ? ` (${esc(g.owner)})` : "";
       const note = g.notes ? ` Note: ${esc(g.notes)}` : "";
-      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? "")}${note} _${whatClears(g.proof)}_`);
+      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? "")}${note} _${whatClears(g.proof, g.status)}_`);
     }
     lines.push("");
   }

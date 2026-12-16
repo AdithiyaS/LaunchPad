@@ -22,7 +22,7 @@ export function renderMarkdown(manifest: Manifest, result: EvaluationResult, cat
     for (const g of blockers) {
       const owner = g.owner ? ` (${esc(g.owner)})` : '';
       const note = g.notes ? ` Note: ${esc(g.notes)}` : '';
-      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? '')}${note} _${whatClears(g.proof)}_`);
+      lines.push(`1. **${esc(g.title)}**${owner}: ${esc(whyBlocked(g, result.errors) ?? '')}${note} _${whatClears(g.proof, g.status)}_`);
     }
     lines.push('');
   }

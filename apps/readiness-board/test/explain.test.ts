@@ -38,6 +38,7 @@ describe('whatClears', () => {
   it('is empty when an older API sends no proof', () => {
     expect(whatClears(undefined)).toBeUndefined();
     expect(whatClears('automated')).toMatch(/pipeline run/);
+    expect(whatClears('document', 'n/a')).toMatch(/sign-off/);
   });
 });
 

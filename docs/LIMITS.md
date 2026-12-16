@@ -10,6 +10,8 @@ LaunchPad checks that each claim on a release checklist has real proof, and that
 | Approval (reviews, sign-offs) | The merged pull request that marked the gate done | A listed approver approved its final version, and did not open it, commit to it or co-author it |
 | Document (runbooks, inventories) | A file in the repository, or a link | The file exists and is not empty. Other links are shown as *Linked*: accepted, but not checked |
 
+Marking a gate `n/a` needs the same sign-off as an approval, whatever the gate: a reason alone does not skip anything.
+
 Automated and approval proofs are tied to the commit they were made for. If files the gate depends on change after that commit, the gate **reopens** and names the file. Documents are checked in the release itself. If anything cannot be checked, the gate stays closed and says why.
 
 ## What it cannot prove
