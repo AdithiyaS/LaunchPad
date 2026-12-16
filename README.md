@@ -71,6 +71,51 @@ The kit only needs a Dockerfile and a `launchpad.yaml`. Each row is an app built
 | Java 21 · Spring Boot | [readiness-api](apps/readiness-api) | APM via Datadog library injection |
 | TypeScript · React · nginx | [readiness-board](apps/readiness-board) | Static site; RUM in the browser |
 
+## Use it in your repo
+
+Add a `launchpad.yaml` at the root of your repository:
+
+```yaml
+apiVersion: launchpad.dev/v1
+kind: Application
+metadata:
+  name: my-app
+  owner: my-team
+  supportOwner: my-oncall
+  repository: https://github.com/<you>/<repo>
+  dataClassification: internal
+spec:
+  environments: [testing, production]
+  exposure: internal
+  areas:                    # which files each kind of proof depends on
+    code: [src/**]
+    security: [src/auth/**]
+  approvers: [<github-login>]
+gates:
+  - { id: app-scope, status: complete, owner: my-team, evidence: "README.md" }
+  - { id: static-analysis, status: complete, owner: my-team,
+      evidence: "https://github.com/<you>/<repo>/actions/workflows/codeql.yml", job: "Analyze" }
+```
+
+Then put the gate in front of your deploy step:
+
+```yaml
+deploy:
+  needs: build
+  runs-on: ubuntu-latest
+  permissions: { contents: read, actions: read, pull-requests: read }
+  steps:
+    - uses: actions/checkout@v5
+      with: { fetch-depth: 0 }            # the gate compares this code with the code each proof was made for
+    - uses: AdithiyaS/LaunchPad/actions/gate-check@main   # pin to a commit SHA
+      with:
+        manifest: launchpad.yaml
+        environment: production
+    - run: ./deploy.sh                    # runs only if every required gate is proven for this code
+```
+
+Gates you leave out count as not started. The [catalog](spec/gate-catalog.json) lists all 23 and what proof each needs. Proof made before `launchpad.yaml` existed counts once your workflow runs again on a commit that has it.
+
 ## Quick start (local, no cloud)
 
 ```bash
@@ -102,8 +147,8 @@ Five steps: [docs/ONBOARD-A-NEW-APP.md](docs/ONBOARD-A-NEW-APP.md).
 
 | Component | Tests |
 |---|---|
-| gate-check Action | 98 tests: shared vectors, evidence checks against a real Git repository, forged, stale and borrowed evidence, self-approval, schema, report escaping, publish; coverage gate ≥ 90% lines |
-| Readiness API | 64 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
+| gate-check Action | 100 tests: shared vectors, evidence checks against a real Git repository, forged, stale and borrowed evidence, self-approval, schema, report escaping, publish; coverage gate ≥ 90% lines |
+| Readiness API | 66 tests: shared vectors, evaluator, catalog, service, API-key filter, MVC contract, Testcontainers PostgreSQL integration |
 | Readiness Board | 41 tests: API client, link safety, blockers and plain-language results, shared wording with the gate report, deep links, loading / error / retry flows; coverage gate ≥ 85% lines |
 
 Supply chain: actions pinned to commit SHAs, base images pinned to digests (Renovate), SBOM + provenance on every image, Trivy on every change. CodeQL is configured and starts when the repository is public.

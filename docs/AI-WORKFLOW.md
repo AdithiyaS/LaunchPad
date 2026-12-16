@@ -22,7 +22,6 @@ LaunchPad was built with an AI assistant (Claude) as a pair. This page records w
 - Spring Boot 3.5 was past open-source support; moved to the current 4.x line and adapted to Jackson 3.
 - The gate accepted any text as evidence: a manifest full of "lol trust me" was approved for production. Found by attacking it by hand. Evidence is now checked against GitHub and Git, and that case is a permanent test.
 - The sample manifests marked gates complete that were not, such as provisioned environments with nothing deployed. Corrected.
-- _Add your own findings as you deploy and debug._
 
 ## Guardrails
 - No secrets, credentials or sensitive data in prompts.
